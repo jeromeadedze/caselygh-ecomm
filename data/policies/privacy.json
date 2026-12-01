@@ -1,7 +1,7 @@
 {
   "eyebrow": "The fine print",
   "title": "Privacy policy",
-  "updated": "October 30, 2026",
+  "updated": "December 1, 2026",
   "lead": [
     "Casely operates this store and website, including all related information, content, features, tools, products and services, in order to provide you, the customer, with a curated shopping experience (the \"Services\"). This Privacy Policy describes how we collect, use, and disclose your personal information when you visit, use, or make a purchase or other transaction using the Services or otherwise communicate with us. If there is a conflict between our Terms of Service and this Privacy Policy, this Privacy Policy controls with respect to the collection, processing, and disclosure of your personal information.",
     "Please read this Privacy Policy carefully. By using and accessing any of the Services, you acknowledge that you have read this Privacy Policy and understand the collection, use, and disclosure of your information as described in this Privacy Policy."
@@ -45,6 +45,10 @@
         {
           "lead": "Marketing and advertising.",
           "text": "We use your personal information for marketing and promotional purposes, such as to send marketing, advertising and promotional communications by email, text message or postal mail, and to show you online advertisements for products or services on the Services or other websites, including based on items you previously have purchased or added to your cart and other activity on the Services."
+        },
+        {
+          "lead": "Email list.",
+          "text": "If you sign up for new drops on our website, we keep your email address and the date you signed up so we can email you about new designs, restocks and offers. We only add you if you sign up yourself, and we may use an email service such as Brevo or Mailchimp to send these emails. You can leave the list at any time, as described under \"Managing communication preferences\" below."
         },
         {
           "lead": "Security and fraud prevention.",
@@ -102,7 +106,7 @@
         "Right to delete. You may have a right to request that we delete personal information we maintain about you.",
         "Right to correct. You may have a right to request that we correct inaccurate personal information we maintain about you.",
         "Right of portability. You may have a right to receive a copy of the personal information we hold about you and to request that we transfer it to a third party, in certain circumstances and with certain exceptions.",
-        "Managing communication preferences. We may send you promotional emails, and you may opt out of receiving these at any time by using the unsubscribe option displayed in our emails to you. If you opt out, we may still send you non-promotional emails, such as those about your account or orders that you have made."
+        "Managing communication preferences. We may send you promotional emails, and you may opt out of receiving these at any time by using the unsubscribe option displayed in our emails to you, or by emailing us at caselygh@gmail.com and asking to leave our email list. If you opt out, we may still send you non-promotional emails, such as those about your account or orders that you have made."
       ]
     },
     {
