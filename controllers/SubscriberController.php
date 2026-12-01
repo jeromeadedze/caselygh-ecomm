@@ -1,0 +1,43 @@
+<?php
+
+require_once __DIR__ . "/../classes/SubscriberClass.php";
+
+/**
+ * SubscriberController
+ * The footer email list sign-up, and the team's list of subscribers.
+ */
+class SubscriberController
+{
+    private $model;
+
+    public function __construct()
+    {
+        $this->model = new SubscriberClass();
+    }
+
+    public function subscribe($email, $customerId = null)
+    {
+        $email = mb_strtolower(trim((string) $email));
+        if (mb_strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['success' => false, 'error' => 'Enter an email address like you@example.com to join the list.'];
+        }
+        return $this->model->subscribe($email, $customerId ?: null)
+            ? ['success' => true]
+            : ['success' => false, 'error' => 'Unable to add you to the list. Try again.'];
+    }
+
+    public function getSubscribed($limit = null, $offset = 0)
+    {
+        return $this->model->getSubscribed($limit, $offset);
+    }
+
+    public function countSubscribed()
+    {
+        return $this->model->countSubscribed();
+    }
+
+    public function unsubscribe($subscriberId)
+    {
+        return $this->model->unsubscribe((int) $subscriberId);
+    }
+}

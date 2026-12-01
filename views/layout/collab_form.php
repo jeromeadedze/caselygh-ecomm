@@ -41,7 +41,7 @@ $errorText = fn($key) => ($collabError['field'] ?? null) === $key ? '<span class
             <?php echo $errorText('idea'); ?>
         </label>
         <p class="field-note" id="collab-idea-hint">Who you are, what you'd like to make together, and when. At least <?php echo CollabController::IDEA_MIN; ?> characters.</p>
-        <div class="collab-trap" aria-hidden="true">
+        <div class="spam-trap" aria-hidden="true">
             <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         </div>
         <div class="collab-invite-actions">

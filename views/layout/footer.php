@@ -2,6 +2,24 @@
     </main>
 
     <footer class="site-footer">
+        <?php if (!isset($admin_page)): ?>
+            <div class="container footer-signup">
+                <div>
+                    <h2 class="footer-signup-title">Get new drops first</h2>
+                    <p class="muted-on-dark">New designs, restocks and offers by email, now and then. Leave the list any time.</p>
+                </div>
+                <form action="<?php echo $ROOT_DIR; ?>/actions/subscribe_action.php" method="POST" class="footer-signup-form" data-pending="Signing up…">
+                    <?php echo csrf_field(); ?>
+                    <label class="visually-hidden" for="signup-email">Email address</label>
+                    <input type="email" name="email" id="signup-email" class="input" maxlength="150" autocomplete="email" required
+                           placeholder="you@example.com" value="<?php echo e($_SESSION['customer_email'] ?? ''); ?>">
+                    <div class="spam-trap" aria-hidden="true">
+                        <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign up</button>
+                </form>
+            </div>
+        <?php endif; ?>
         <div class="container footer-grid">
             <div>
                 <p class="footer-logo"><?php include __DIR__ . '/logo_mark.php'; ?>Casely</p>

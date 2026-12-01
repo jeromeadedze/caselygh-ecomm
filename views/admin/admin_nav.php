@@ -17,6 +17,7 @@ $adminLinks = [
     'community' => ['Community', 'community.php', $pendingPosts],
     'reviews' => ['Reviews', 'reviews.php', $pendingReviews],
     'collabs' => ['Collabs', 'collabs.php', $newCollabs],
+    'subscribers' => ['Email list', 'subscribers.php', 0],
 ];
 ?>
 <nav class="admin-nav" aria-label="Admin">

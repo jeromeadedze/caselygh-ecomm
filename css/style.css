@@ -694,8 +694,9 @@ select.input {
 .collab-request { display: grid; gap: .5rem; }
 .collab-request-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
 .collab-request-head h2, .collab-request-contact, .collab-request-idea { min-width: 0; overflow-wrap: anywhere; }
-/* Spam trap: off screen for people, still filled in by bots. */
-.collab-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.subscriber-email { overflow-wrap: anywhere; }
+/* Spam trap on public forms: off screen for people, still filled in by bots. */
+.spam-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .collab-invite-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .review-summary { margin-bottom: 1.25rem; }
 .review-summary strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; }
@@ -766,6 +767,13 @@ select.input {
 
 /* ---------- Footer ---------- */
 .site-footer { margin-top: 6rem; background: var(--ink); color: var(--ink-foreground); }
+.footer-signup { display: grid; gap: 1rem 2rem; padding-top: 3rem; padding-bottom: 2.5rem; border-bottom: 1px solid color-mix(in oklab, var(--ink-foreground) 15%, transparent); }
+.footer-signup-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; line-height: 1.2; color: var(--ink-foreground); }
+.footer-signup .muted-on-dark { margin-top: .35rem; max-width: 34rem; }
+.footer-signup-form { display: flex; flex-wrap: wrap; gap: .5rem; align-self: center; }
+.footer-signup-form .input { flex: 1 1 14rem; min-width: 0; color: var(--foreground); }
+.footer-signup-form .btn { flex: none; }
+@media (min-width: 768px) { .footer-signup { grid-template-columns: 1fr minmax(0, 26rem); align-items: center; } }
 .footer-grid { display: grid; gap: 2rem; padding-top: 3.5rem; padding-bottom: 3.5rem; }
 .footer-logo { display: flex; align-items: center; gap: .5rem; font-family: var(--font-display); font-size: 1.875rem; font-weight: 900; color: var(--ink-foreground); }
 .footer-logo .logo-mark { width: 2.25rem; height: 2.25rem; }
