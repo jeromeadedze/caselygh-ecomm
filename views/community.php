@@ -7,6 +7,7 @@ require_once __DIR__ . '/../controllers/CommunityController.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 require_once __DIR__ . '/../controllers/ReviewController.php';
+require_once __DIR__ . '/../controllers/CollabController.php';
 require __DIR__ . '/layout/ig_posts.php';
 
 // Demo rows from the seed data aren't real customers, so they stay off this page.
@@ -18,8 +19,10 @@ $reviews = $reviewCtrl->getApproved();
 $reviewSummary = $reviewCtrl->getSummary();
 $canReview = is_logged_in() && !is_admin() && $reviewCtrl->canReview(get_user_id());
 
-// PLACEHOLDER: replace with the real collab contact before going live.
-$collabContact = 'XXXXXXXXXX';
+// "Let's collab" form: what the visitor typed last time, and which field needs fixing.
+$collabOld = $_SESSION['collab_old'] ?? [];
+$collabError = $_SESSION['collab_error'] ?? null;
+unset($_SESSION['collab_old'], $_SESSION['collab_error']);
 
 // Real Casely collabs, sold in this shop.
 $collabs = [
@@ -36,6 +39,7 @@ $products = is_logged_in() ? (new ProductController())->getProducts() : [];
     <nav class="chip-row" aria-label="On this page">
         <a href="#customers" class="chip">Customers</a>
         <a href="#collabs" class="chip">Collabs</a>
+        <a href="#lets-collab" class="chip">Let's collab</a>
         <a href="#reviews" class="chip">Reviews</a>
         <a href="#share" class="chip">Share your case</a>
     </nav>
@@ -95,12 +99,7 @@ $products = is_logged_in() ? (new ProductController())->getProducts() : [];
                 </li>
             <?php endforeach; ?>
         </ul>
-        <div class="ig-reward collab-invite">
-            <p>Have a brand or an idea for a case? Message us on Instagram, or send us a message at <?php echo e($collabContact); ?>.</p>
-            <div class="collab-invite-actions">
-                <a href="<?php echo $igUrl; ?>" class="btn btn-dark btn-sm" target="_blank" rel="noopener">Message on Instagram<span class="visually-hidden"> (opens in a new tab)</span></a>
-            </div>
-        </div>
+        <?php include __DIR__ . '/layout/collab_form.php'; ?>
     </section>
 
     <section class="section" id="reviews" data-reveal>

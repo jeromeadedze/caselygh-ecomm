@@ -204,6 +204,23 @@ function price_for($base, $caseType)
 }
 
 // Human-readable order status labels.
+// The phone the customer told us they have, kept for a year so every page can use it.
+// Also set from js/main.js whenever they pick a phone. 'all' or 0 forgets it.
+const PHONE_COOKIE = 'casely_phone';
+
+function remembered_phone_id()
+{
+    return max(0, (int) ($_COOKIE[PHONE_COOKIE] ?? 0));
+}
+
+function remember_phone($modelId)
+{
+    $modelId = (int) $modelId;
+    $options = ['expires' => $modelId ? time() + 365 * 86400 : time() - 3600, 'path' => '/', 'samesite' => 'Lax'];
+    setcookie(PHONE_COOKIE, $modelId ? (string) $modelId : '', $options);
+    $_COOKIE[PHONE_COOKIE] = $modelId ?: null;
+}
+
 function order_status_label($status)
 {
     $labels = [

@@ -222,16 +222,25 @@
   });
 
   // Remember the customer's phone in this browser, so they only choose it once.
+  // The cookie lets the shop show their cases straight away; 'all' forgets it.
   const savedPhone = {
     get() { try { return localStorage.getItem('casely-phone') || ''; } catch (e) { return ''; } },
-    set(id) { try { if (id) localStorage.setItem('casely-phone', id); } catch (e) { /* not remembered */ } },
+    set(id) {
+      if (!id) return;
+      const forget = id === 'all';
+      document.cookie = 'casely_phone=' + (forget ? '' : encodeURIComponent(id)) + '; path=/; samesite=lax; max-age=' + (forget ? 0 : 31536000);
+      try { if (forget) localStorage.removeItem('casely-phone'); else localStorage.setItem('casely-phone', id); } catch (e) { /* not remembered */ }
+    },
   };
   const finderSelect = document.querySelector('.phone-finder select[name="model"]');
   if (finderSelect && [...finderSelect.options].some((o) => o.value && o.value === savedPhone.get())) {
     finderSelect.value = savedPhone.get();
   }
+  // Phones saved before the cookie existed still reach the shop.
+  if (savedPhone.get() && !/(^|; )casely_phone=\d/.test(document.cookie)) savedPhone.set(savedPhone.get());
   const shopModel = document.getElementById('shop-model');
-  if (shopModel) savedPhone.set(shopModel.value);
+  // Only an explicit "All phones" forgets the phone, not a visit with none chosen.
+  if (shopModel && (shopModel.value !== 'all' || new URLSearchParams(location.search).get('model') === 'all')) savedPhone.set(shopModel.value);
 
   // ---------- Home page ----------
   // Sections rise into place once as they enter the screen. The class is added
@@ -299,6 +308,10 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     light();
   }
+
+  // After a form comes back with an error, put the cursor in the field that needs fixing.
+  const firstInvalid = document.querySelector('form [aria-invalid="true"]');
+  if (firstInvalid) firstInvalid.focus();
 
   // ---------- Product page: phone model, case type, price, stock ----------
   const form = document.getElementById('buy-form');
@@ -411,7 +424,12 @@
     update();
     showOnModel();
   });
+  // A different phone than the saved one: the "made for your phone" note no longer applies.
+  const fitNote = document.querySelector('[data-fit-note]');
+  const hideFitNote = () => { if (fitNote) fitNote.hidden = true; };
+  brandSelect.addEventListener('change', hideFitNote);
   modelSelect.addEventListener('change', () => {
+    hideFitNote();
     phoneChosen = true;
     savedPhone.set(modelSelect.value);
     update();

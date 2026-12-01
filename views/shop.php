@@ -9,10 +9,29 @@ $productCtrl = new ProductController();
 $collections = $productCtrl->getCollections();
 $modelsByBrand = $productCtrl->getModelsByBrand();
 
-// Read the filters from the URL (?collection=&model=&q=&sort=)
+// The phone comes from the URL, or else from the phone they chose before.
+// ?model=all shows every phone and forgets the saved one.
+$modelParam = $_GET['model'] ?? null;
+if ($modelParam === 'all') {
+    remember_phone(0);
+    $modelId = 0;
+} elseif ((int) $modelParam > 0) {
+    $modelId = (int) $modelParam;
+} else {
+    $modelId = remembered_phone_id();
+}
+$chosenModel = $modelId ? $productCtrl->getModelById($modelId) : null;
+if ($chosenModel) {
+    remember_phone($modelId);
+} elseif ($modelId) {
+    remember_phone(0);  // a phone we no longer list
+    $modelId = 0;
+}
+
+// Read the other filters from the URL (?collection=&q=&sort=)
 $filters = [
     'collection' => trim($_GET['collection'] ?? ''),
-    'model_id' => (int) ($_GET['model'] ?? 0),
+    'model_id' => $modelId,
     'q' => trim($_GET['q'] ?? ''),
     'sort' => in_array($_GET['sort'] ?? '', ['newest', 'low', 'high'], true) ? $_GET['sort'] : 'newest',
 ];
@@ -21,7 +40,6 @@ $totalProducts = $productCtrl->countProducts($filters);
 $pages = max(1, (int) ceil($totalProducts / $perPage));
 $page = min($pages, max(1, (int) ($_GET['page'] ?? 1)));
 $products = $productCtrl->getProducts($filters + ['limit' => $perPage, 'offset' => ($page - 1) * $perPage]);
-$chosenModel = $filters['model_id'] ? $productCtrl->getModelById($filters['model_id']) : null;
 
 // Build a shop URL that keeps the other filters but changes one.
 function shop_url($ROOT_DIR, array $filters, array $change)
@@ -40,7 +58,32 @@ function shop_url($ROOT_DIR, array $filters, array $change)
 <div class="container page">
     <h1 class="display-lg">Shop <span class="script">all cases</span></h1>
     <?php if ($chosenModel): ?>
-        <p class="muted">Showing cases made for your <strong><?php echo e($chosenModel['model_name']); ?></strong> · <a href="<?php echo e(shop_url($ROOT_DIR, $filters, ['model' => ''])); ?>" class="text-link">show all phones</a></p>
+        <div class="phone-fit" role="status">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <p><?php if ($totalProducts === 1): ?>This case fits<?php elseif ($totalProducts > 1): ?>All <?php echo $totalProducts; ?> cases here fit<?php else: ?>No cases match these filters for<?php endif; ?> your <strong><?php echo e($chosenModel['model_name']); ?></strong>.
+            <a href="#shop-model" class="text-link">Change phone</a> · <a href="<?php echo e(shop_url($ROOT_DIR, $filters, ['model' => 'all', 'page' => ''])); ?>" class="text-link">Show all phones</a></p>
+        </div>
+    <?php else: ?>
+        <form method="GET" class="phone-finder phone-finder-shop">
+            <p class="phone-finder-title">What phone do you have?</p>
+            <p class="phone-finder-note">We'll show every case made for it. Product photos show one phone, but each case comes in many sizes.</p>
+            <?php if ($filters['collection']): ?><input type="hidden" name="collection" value="<?php echo e($filters['collection']); ?>"><?php endif; ?>
+            <?php if ($filters['q']): ?><input type="hidden" name="q" value="<?php echo e($filters['q']); ?>"><?php endif; ?>
+            <label class="field">
+                <span>Phone model</span>
+                <select name="model" class="input" required>
+                    <option value="">Choose your phone</option>
+                    <?php foreach ($modelsByBrand as $brand => $models): ?>
+                        <optgroup label="<?php echo e($brand); ?>">
+                            <?php foreach ($models as $m): ?>
+                                <option value="<?php echo (int) $m['model_id']; ?>"><?php echo e($m['model_name']); ?></option>
+                            <?php endforeach; ?>
+                        </optgroup>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <button type="submit" class="btn btn-dark">Show my cases</button>
+        </form>
     <?php endif; ?>
 
     <nav class="chip-row" aria-label="Collections">
@@ -58,7 +101,7 @@ function shop_url($ROOT_DIR, array $filters, array $change)
         <input type="search" id="shop-q" name="q" value="<?php echo e($filters['q']); ?>" placeholder="Search cases…" class="input input-pill grow">
         <label class="visually-hidden" for="shop-model">Phone model</label>
         <select name="model" id="shop-model" class="input input-pill" data-autosubmit>
-            <option value="">All phones</option>
+            <option value="all">All phones</option>
             <?php foreach ($modelsByBrand as $brand => $models): ?>
                 <optgroup label="<?php echo e($brand); ?>">
                     <?php foreach ($models as $m): ?>

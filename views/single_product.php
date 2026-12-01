@@ -30,6 +30,10 @@ foreach ($variants as $v) {
         'stock' => (int) $v['stock'],
     ];
 }
+$modelCount = count(array_merge(...array_values(array_map('array_keys', $byBrand ?: [[]]))));
+// The phone they chose before: say whether this case is made for it.
+$savedPhone = remembered_phone_id() ? $productCtrl->getModelById(remembered_phone_id()) : null;
+$fitsSaved = $savedPhone && in_array((int) $savedPhone['model_id'], array_map('intval', array_column($variants, 'model_id')), true);
 $defaultType = $product['collection_slug'] === 'tough' ? 'Tough' : 'Standard';
 $startPrice = price_for($product['product_price'], $defaultType);
 $posts = (new CommunityController())->getApprovedPosts(3, $product['product_id']);
@@ -101,9 +105,17 @@ $caseDesign = casely_case_design($product['product_slug']);
                             </select>
                         </label>
                     </div>
-                    <?php if (!$caseDesign): ?>
-                        <p class="field-note">The photo shows one phone. Your case is made for the phone you choose, with the right camera cutout.</p>
+                    <?php if ($savedPhone): ?>
+                        <p class="fit-note <?php echo $fitsSaved ? 'is-fit' : 'is-no-fit'; ?>" data-fit-note>
+                            <?php if ($fitsSaved): ?>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span>Made for your <?php echo e($savedPhone['model_name']); ?></span>
+                            <?php else: ?>
+                                <span>This case isn't made for the <?php echo e($savedPhone['model_name']); ?> yet. <a href="<?php echo $ROOT_DIR; ?>/views/shop.php?model=<?php echo (int) $savedPhone['model_id']; ?>" class="text-link">See cases for your <?php echo e($savedPhone['model_name']); ?></a></span>
+                            <?php endif; ?>
+                        </p>
                     <?php endif; ?>
+                    <p class="field-note">The photo shows one phone. We make this case for <?php echo $modelCount === 1 ? '1 phone' : $modelCount . ' phones'; ?>, each with the right camera cutout.</p>
                 </fieldset>
 
                 <fieldset class="form-block">

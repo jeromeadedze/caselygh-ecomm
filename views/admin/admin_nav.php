@@ -3,10 +3,12 @@
 require_once __DIR__ . '/../../controllers/CustomDesignController.php';
 require_once __DIR__ . '/../../controllers/CommunityController.php';
 require_once __DIR__ . '/../../controllers/ReviewController.php';
+require_once __DIR__ . '/../../controllers/CollabController.php';
 
 $pendingDesigns = (new CustomDesignController())->countPendingPaid();
 $pendingPosts = (new CommunityController())->countPending();
 $pendingReviews = (new ReviewController())->countPending();
+$newCollabs = (new CollabController())->countNew();
 $adminLinks = [
     'dashboard' => ['Dashboard', 'dashboard.php', 0],
     'orders' => ['Orders', 'orders.php', 0],
@@ -14,6 +16,7 @@ $adminLinks = [
     'products' => ['Products', 'products.php', 0],
     'community' => ['Community', 'community.php', $pendingPosts],
     'reviews' => ['Reviews', 'reviews.php', $pendingReviews],
+    'collabs' => ['Collabs', 'collabs.php', $newCollabs],
 ];
 ?>
 <nav class="admin-nav" aria-label="Admin">

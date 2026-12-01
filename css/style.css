@@ -389,6 +389,15 @@ body:has(.studio-tab) .site-footer { padding-bottom: 5.5rem; }
 }
 .phone-finder-title { flex: 1 1 100%; font-family: var(--font-display); font-weight: 900; font-size: 1.25rem; }
 .phone-finder .field { flex: 1 1 16rem; margin: 0; }
+.phone-finder-shop { margin-top: 1.5rem; }
+.phone-finder-note { flex: 1 1 100%; margin: -.25rem 0 0; color: var(--muted-foreground); font-size: .9rem; }
+.phone-fit { display: flex; gap: .6rem; align-items: flex-start; margin-top: 1rem; padding: .8rem 1rem; border-radius: .625rem; background: var(--secondary); color: var(--secondary-foreground); }
+.phone-fit svg { flex: none; margin-top: .15rem; }
+.phone-fit p { margin: 0; overflow-wrap: anywhere; }
+.fit-note { display: flex; gap: .4rem; align-items: flex-start; margin: 0 0 .75rem; font-size: .9rem; font-weight: 500; }
+.fit-note svg { flex: none; margin-top: .15rem; color: var(--primary-strong); }
+.fit-note.is-no-fit { color: var(--destructive-text); }
+.fit-note[hidden] { display: none; }
 @media (min-width: 768px) { .phone-finder-title { flex: 0 0 auto; margin-right: 1rem; align-self: center; } }
 
 .collection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -676,7 +685,17 @@ select.input {
 .collab-body { padding: 1.25rem; }
 .collab-body .section-title-sm { margin: .25rem 0 .5rem; }
 .collab-body .text-link { display: inline-block; margin-top: .75rem; }
-.collab-invite { margin-top: 1.25rem; }
+.collab-form { margin-top: 1.25rem; }
+.collab-form > .muted { margin: .35rem 0 1.25rem; }
+.field-error { color: var(--destructive-text); font-weight: 400; }
+.input[aria-invalid="true"] { border-color: var(--destructive-text); }
+/* Admin collab inbox */
+.collab-inbox { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.collab-request { display: grid; gap: .5rem; }
+.collab-request-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+.collab-request-head h2, .collab-request-contact, .collab-request-idea { min-width: 0; overflow-wrap: anywhere; }
+/* Spam trap: off screen for people, still filled in by bots. */
+.collab-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .collab-invite-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .review-summary { margin-bottom: 1.25rem; }
 .review-summary strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; }
