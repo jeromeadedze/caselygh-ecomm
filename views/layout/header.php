@@ -54,12 +54,23 @@ $navLinks = [
                 return photo;
             } catch (e) { /* the pages simply fade */ }
         }
+        addEventListener('load', function () {
+            requestAnimationFrame(function () { document.documentElement.classList.add('smooth-scroll'); });
+        });
         addEventListener('pageswap', function (e) {
             if (e.viewTransition && e.activation && e.activation.entry) linkPhoto(e.activation.entry.url);
         });
+        // Next / Previous: remember which one was clicked, so the new page knows which way to slide.
+        addEventListener('click', function (e) {
+            var link = e.target.closest && e.target.closest('.pagination a[rel]');
+            try { if (link) sessionStorage.setItem('casely-page-dir', link.rel === 'next' ? 'page-next' : 'page-prev'); } catch (err) {}
+        });
         addEventListener('pagereveal', function (e) {
+            var dir = null;
+            try { dir = sessionStorage.getItem('casely-page-dir'); sessionStorage.removeItem('casely-page-dir'); } catch (err) {}
             var from = window.navigation && navigation.activation && navigation.activation.from;
             if (!e.viewTransition || !from) return;
+            if (dir && navigation.activation.navigationType === 'push' && e.viewTransition.types) e.viewTransition.types.add(dir);
             var photo = linkPhoto(from.url);
             if (photo) e.viewTransition.finished.finally(function () { photo.style.viewTransitionName = ''; });
         });

@@ -120,13 +120,14 @@ function shop_url($ROOT_DIR, array $filters, array $change)
     </form>
 
     <?php if ($products): ?>
-        <div class="product-grid cols-3">
+        <div class="product-grid cols-3" id="results">
             <?php foreach ($products as $product): ?>
                 <?php include __DIR__ . '/layout/product_card.php'; ?>
             <?php endforeach; ?>
         </div>
         <?php
         $pageUrl = fn($n) => shop_url($ROOT_DIR, $filters, ['page' => $n > 1 ? $n : '']);
+        $pageAnchor = 'results';
         include __DIR__ . '/layout/pagination.php';
         ?>
     <?php else: ?>

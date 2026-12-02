@@ -3,6 +3,9 @@
 -- collections, phone brands and models, products and their variants.
 -- Customers, orders, carts, designs, posts, reviews, collab requests and the email list start empty.
 --
+-- Tables are created in an order where each one comes after the tables it points to,
+-- so the file works even if it is run in parts.
+--
 -- Safe to run more than once: tables are only created if missing and catalogue rows that
 -- already exist are skipped. It does not touch tables without the finals_ prefix.
 --
@@ -14,23 +17,35 @@ SET FOREIGN_KEY_CHECKS = 0;
 
 -- ---------- Tables ----------
 
-CREATE TABLE IF NOT EXISTS `finals_cart` (
-  `cart_id` int(11) NOT NULL AUTO_INCREMENT,
-  `cart_key` varchar(64) NOT NULL,
-  `c_id` int(11) DEFAULT NULL,
-  `variant_id` int(11) DEFAULT NULL,
-  `design_id` int(11) DEFAULT NULL,
-  `qty` int(11) NOT NULL DEFAULT 1,
-  `added_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`cart_id`),
-  KEY `cart_key` (`cart_key`),
-  KEY `c_id` (`c_id`),
-  KEY `variant_id` (`variant_id`),
-  KEY `design_id` (`design_id`),
-  CONSTRAINT `finals_cart_ibfk_1` FOREIGN KEY (`c_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE CASCADE,
-  CONSTRAINT `finals_cart_ibfk_2` FOREIGN KEY (`variant_id`) REFERENCES `finals_product_variants` (`variant_id`) ON DELETE CASCADE,
-  CONSTRAINT `finals_cart_ibfk_3` FOREIGN KEY (`design_id`) REFERENCES `finals_custom_designs` (`design_id`) ON DELETE CASCADE
+CREATE TABLE IF NOT EXISTS `finals_collections` (
+  `collection_id` int(11) NOT NULL AUTO_INCREMENT,
+  `collection_name` varchar(60) NOT NULL,
+  `collection_slug` varchar(60) NOT NULL,
+  `collection_tone` varchar(30) NOT NULL DEFAULT 'pink',
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`collection_id`),
+  UNIQUE KEY `collection_slug` (`collection_slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `finals_customer` (
+  `customer_id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_name` varchar(100) NOT NULL,
+  `customer_email` varchar(100) NOT NULL,
+  `customer_pass` varchar(255) NOT NULL,
+  `customer_contact` varchar(20) NOT NULL,
+  `customer_city` varchar(60) NOT NULL,
+  `user_role` tinyint(4) NOT NULL DEFAULT 2,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`customer_id`),
+  UNIQUE KEY `customer_email` (`customer_email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `finals_phone_brands` (
+  `brand_id` int(11) NOT NULL AUTO_INCREMENT,
+  `brand_name` varchar(60) NOT NULL,
+  PRIMARY KEY (`brand_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_collab_requests` (
   `request_id` int(11) NOT NULL AUTO_INCREMENT,
   `customer_id` int(11) DEFAULT NULL,
@@ -45,15 +60,70 @@ CREATE TABLE IF NOT EXISTS `finals_collab_requests` (
   KEY `customer_id` (`customer_id`),
   CONSTRAINT `finals_collab_requests_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_collections` (
-  `collection_id` int(11) NOT NULL AUTO_INCREMENT,
-  `collection_name` varchar(60) NOT NULL,
-  `collection_slug` varchar(60) NOT NULL,
-  `collection_tone` varchar(30) NOT NULL DEFAULT 'pink',
-  `sort_order` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`collection_id`),
-  UNIQUE KEY `collection_slug` (`collection_slug`)
+
+CREATE TABLE IF NOT EXISTS `finals_email_subscribers` (
+  `subscriber_id` int(11) NOT NULL AUTO_INCREMENT,
+  `email` varchar(150) NOT NULL,
+  `customer_id` int(11) DEFAULT NULL,
+  `status` enum('subscribed','unsubscribed') NOT NULL DEFAULT 'subscribed',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`subscriber_id`),
+  UNIQUE KEY `email` (`email`),
+  KEY `status` (`status`),
+  KEY `customer_id` (`customer_id`),
+  CONSTRAINT `finals_email_subscribers_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `finals_orders` (
+  `order_id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL,
+  `invoice_no` varchar(20) NOT NULL,
+  `tracking_token` char(32) DEFAULT NULL,
+  `order_date` datetime NOT NULL DEFAULT current_timestamp(),
+  `order_status` varchar(30) NOT NULL DEFAULT 'pending_payment',
+  `delivery_name` varchar(100) NOT NULL,
+  `delivery_phone` varchar(20) NOT NULL,
+  `delivery_address` varchar(255) NOT NULL,
+  `delivery_city` varchar(60) NOT NULL,
+  `subtotal` decimal(10,2) NOT NULL,
+  `delivery_fee` decimal(10,2) NOT NULL,
+  `total` decimal(10,2) NOT NULL,
+  PRIMARY KEY (`order_id`),
+  UNIQUE KEY `invoice_no` (`invoice_no`),
+  UNIQUE KEY `tracking_token` (`tracking_token`),
+  KEY `customer_id` (`customer_id`),
+  CONSTRAINT `finals_orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `finals_phone_models` (
+  `model_id` int(11) NOT NULL AUTO_INCREMENT,
+  `brand_id` int(11) NOT NULL,
+  `model_name` varchar(60) NOT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`model_id`),
+  KEY `brand_id` (`brand_id`),
+  CONSTRAINT `finals_phone_models_ibfk_1` FOREIGN KEY (`brand_id`) REFERENCES `finals_phone_brands` (`brand_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `finals_products` (
+  `product_id` int(11) NOT NULL AUTO_INCREMENT,
+  `collection_id` int(11) NOT NULL,
+  `product_title` varchar(150) NOT NULL,
+  `product_slug` varchar(160) NOT NULL,
+  `product_price` decimal(10,2) NOT NULL,
+  `product_desc` text DEFAULT NULL,
+  `product_image` varchar(255) DEFAULT NULL,
+  `product_keywords` varchar(255) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `featured_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`product_id`),
+  UNIQUE KEY `product_slug` (`product_slug`),
+  KEY `collection_id` (`collection_id`),
+  CONSTRAINT `finals_products_ibfk_1` FOREIGN KEY (`collection_id`) REFERENCES `finals_collections` (`collection_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_community_posts` (
   `post_id` int(11) NOT NULL AUTO_INCREMENT,
   `customer_id` int(11) NOT NULL,
@@ -70,6 +140,7 @@ CREATE TABLE IF NOT EXISTS `finals_community_posts` (
   CONSTRAINT `finals_community_posts_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE CASCADE,
   CONSTRAINT `finals_community_posts_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `finals_products` (`product_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_custom_designs` (
   `design_id` int(11) NOT NULL AUTO_INCREMENT,
   `customer_id` int(11) DEFAULT NULL,
@@ -91,18 +162,7 @@ CREATE TABLE IF NOT EXISTS `finals_custom_designs` (
   CONSTRAINT `finals_custom_designs_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE SET NULL,
   CONSTRAINT `finals_custom_designs_ibfk_2` FOREIGN KEY (`model_id`) REFERENCES `finals_phone_models` (`model_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_customer` (
-  `customer_id` int(11) NOT NULL AUTO_INCREMENT,
-  `customer_name` varchar(100) NOT NULL,
-  `customer_email` varchar(100) NOT NULL,
-  `customer_pass` varchar(255) NOT NULL,
-  `customer_contact` varchar(20) NOT NULL,
-  `customer_city` varchar(60) NOT NULL,
-  `user_role` tinyint(4) NOT NULL DEFAULT 2,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`customer_id`),
-  UNIQUE KEY `customer_email` (`customer_email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_design_drafts` (
   `draft_id` int(11) NOT NULL AUTO_INCREMENT,
   `customer_id` int(11) NOT NULL,
@@ -119,19 +179,7 @@ CREATE TABLE IF NOT EXISTS `finals_design_drafts` (
   CONSTRAINT `finals_design_drafts_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE CASCADE,
   CONSTRAINT `finals_design_drafts_ibfk_2` FOREIGN KEY (`model_id`) REFERENCES `finals_phone_models` (`model_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_email_subscribers` (
-  `subscriber_id` int(11) NOT NULL AUTO_INCREMENT,
-  `email` varchar(150) NOT NULL,
-  `customer_id` int(11) DEFAULT NULL,
-  `status` enum('subscribed','unsubscribed') NOT NULL DEFAULT 'subscribed',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`subscriber_id`),
-  UNIQUE KEY `email` (`email`),
-  KEY `status` (`status`),
-  KEY `customer_id` (`customer_id`),
-  CONSTRAINT `finals_email_subscribers_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_order_status_history` (
   `history_id` int(11) NOT NULL AUTO_INCREMENT,
   `order_id` int(11) NOT NULL,
@@ -141,42 +189,7 @@ CREATE TABLE IF NOT EXISTS `finals_order_status_history` (
   KEY `order_id` (`order_id`),
   CONSTRAINT `finals_order_status_history_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `finals_orders` (`order_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_orderdetails` (
-  `detail_id` int(11) NOT NULL AUTO_INCREMENT,
-  `order_id` int(11) NOT NULL,
-  `variant_id` int(11) DEFAULT NULL,
-  `design_id` int(11) DEFAULT NULL,
-  `item_name` varchar(200) NOT NULL,
-  `qty` int(11) NOT NULL,
-  `unit_price` decimal(10,2) NOT NULL,
-  PRIMARY KEY (`detail_id`),
-  KEY `order_id` (`order_id`),
-  KEY `orderdetails_ibfk_2` (`variant_id`),
-  KEY `orderdetails_ibfk_3` (`design_id`),
-  CONSTRAINT `finals_orderdetails_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `finals_orders` (`order_id`) ON DELETE CASCADE,
-  CONSTRAINT `finals_orderdetails_ibfk_2` FOREIGN KEY (`variant_id`) REFERENCES `finals_product_variants` (`variant_id`) ON DELETE SET NULL,
-  CONSTRAINT `finals_orderdetails_ibfk_3` FOREIGN KEY (`design_id`) REFERENCES `finals_custom_designs` (`design_id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_orders` (
-  `order_id` int(11) NOT NULL AUTO_INCREMENT,
-  `customer_id` int(11) NOT NULL,
-  `invoice_no` varchar(20) NOT NULL,
-  `tracking_token` char(32) DEFAULT NULL,
-  `order_date` datetime NOT NULL DEFAULT current_timestamp(),
-  `order_status` varchar(30) NOT NULL DEFAULT 'pending_payment',
-  `delivery_name` varchar(100) NOT NULL,
-  `delivery_phone` varchar(20) NOT NULL,
-  `delivery_address` varchar(255) NOT NULL,
-  `delivery_city` varchar(60) NOT NULL,
-  `subtotal` decimal(10,2) NOT NULL,
-  `delivery_fee` decimal(10,2) NOT NULL,
-  `total` decimal(10,2) NOT NULL,
-  PRIMARY KEY (`order_id`),
-  UNIQUE KEY `invoice_no` (`invoice_no`),
-  UNIQUE KEY `tracking_token` (`tracking_token`),
-  KEY `customer_id` (`customer_id`),
-  CONSTRAINT `finals_orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_payments` (
   `pay_id` int(11) NOT NULL AUTO_INCREMENT,
   `order_id` int(11) NOT NULL,
@@ -192,20 +205,7 @@ CREATE TABLE IF NOT EXISTS `finals_payments` (
   KEY `order_id` (`order_id`),
   CONSTRAINT `finals_payments_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `finals_orders` (`order_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_phone_brands` (
-  `brand_id` int(11) NOT NULL AUTO_INCREMENT,
-  `brand_name` varchar(60) NOT NULL,
-  PRIMARY KEY (`brand_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_phone_models` (
-  `model_id` int(11) NOT NULL AUTO_INCREMENT,
-  `brand_id` int(11) NOT NULL,
-  `model_name` varchar(60) NOT NULL,
-  `sort_order` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`model_id`),
-  KEY `brand_id` (`brand_id`),
-  CONSTRAINT `finals_phone_models_ibfk_1` FOREIGN KEY (`brand_id`) REFERENCES `finals_phone_brands` (`brand_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_product_variants` (
   `variant_id` int(11) NOT NULL AUTO_INCREMENT,
   `product_id` int(11) NOT NULL,
@@ -219,23 +219,7 @@ CREATE TABLE IF NOT EXISTS `finals_product_variants` (
   CONSTRAINT `finals_product_variants_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `finals_products` (`product_id`) ON DELETE CASCADE,
   CONSTRAINT `finals_product_variants_ibfk_2` FOREIGN KEY (`model_id`) REFERENCES `finals_phone_models` (`model_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-CREATE TABLE IF NOT EXISTS `finals_products` (
-  `product_id` int(11) NOT NULL AUTO_INCREMENT,
-  `collection_id` int(11) NOT NULL,
-  `product_title` varchar(150) NOT NULL,
-  `product_slug` varchar(160) NOT NULL,
-  `product_price` decimal(10,2) NOT NULL,
-  `product_desc` text DEFAULT NULL,
-  `product_image` varchar(255) DEFAULT NULL,
-  `product_keywords` varchar(255) DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `featured_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`product_id`),
-  UNIQUE KEY `product_slug` (`product_slug`),
-  KEY `collection_id` (`collection_id`),
-  CONSTRAINT `finals_products_ibfk_1` FOREIGN KEY (`collection_id`) REFERENCES `finals_collections` (`collection_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `finals_reviews` (
   `review_id` int(11) NOT NULL AUTO_INCREMENT,
   `customer_id` int(11) NOT NULL,
@@ -249,6 +233,41 @@ CREATE TABLE IF NOT EXISTS `finals_reviews` (
   KEY `customer_id` (`customer_id`),
   CONSTRAINT `finals_reviews_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE CASCADE,
   CONSTRAINT `finals_reviews_ibfk_2` FOREIGN KEY (`order_id`) REFERENCES `finals_orders` (`order_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `finals_cart` (
+  `cart_id` int(11) NOT NULL AUTO_INCREMENT,
+  `cart_key` varchar(64) NOT NULL,
+  `c_id` int(11) DEFAULT NULL,
+  `variant_id` int(11) DEFAULT NULL,
+  `design_id` int(11) DEFAULT NULL,
+  `qty` int(11) NOT NULL DEFAULT 1,
+  `added_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`cart_id`),
+  KEY `cart_key` (`cart_key`),
+  KEY `c_id` (`c_id`),
+  KEY `variant_id` (`variant_id`),
+  KEY `design_id` (`design_id`),
+  CONSTRAINT `finals_cart_ibfk_1` FOREIGN KEY (`c_id`) REFERENCES `finals_customer` (`customer_id`) ON DELETE CASCADE,
+  CONSTRAINT `finals_cart_ibfk_2` FOREIGN KEY (`variant_id`) REFERENCES `finals_product_variants` (`variant_id`) ON DELETE CASCADE,
+  CONSTRAINT `finals_cart_ibfk_3` FOREIGN KEY (`design_id`) REFERENCES `finals_custom_designs` (`design_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `finals_orderdetails` (
+  `detail_id` int(11) NOT NULL AUTO_INCREMENT,
+  `order_id` int(11) NOT NULL,
+  `variant_id` int(11) DEFAULT NULL,
+  `design_id` int(11) DEFAULT NULL,
+  `item_name` varchar(200) NOT NULL,
+  `qty` int(11) NOT NULL,
+  `unit_price` decimal(10,2) NOT NULL,
+  PRIMARY KEY (`detail_id`),
+  KEY `order_id` (`order_id`),
+  KEY `orderdetails_ibfk_2` (`variant_id`),
+  KEY `orderdetails_ibfk_3` (`design_id`),
+  CONSTRAINT `finals_orderdetails_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `finals_orders` (`order_id`) ON DELETE CASCADE,
+  CONSTRAINT `finals_orderdetails_ibfk_2` FOREIGN KEY (`variant_id`) REFERENCES `finals_product_variants` (`variant_id`) ON DELETE SET NULL,
+  CONSTRAINT `finals_orderdetails_ibfk_3` FOREIGN KEY (`design_id`) REFERENCES `finals_custom_designs` (`design_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- ---------- Catalogue data ----------
