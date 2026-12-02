@@ -126,11 +126,14 @@ class ProductClass extends Database
     }
 
     // All products for the admin list, including hidden ones, with stock totals.
-    public function getAllProductsAdmin()
+    public function getAllProductsAdmin($lowAt = 3)
     {
+        $lowAt = (int) $lowAt;
         $sql = "SELECT p.*, c.collection_name,
                        COALESCE(SUM(v.stock), 0) AS total_stock,
-                       COUNT(DISTINCT v.model_id) AS model_count
+                       COUNT(DISTINCT v.model_id) AS model_count,
+                       COALESCE(SUM(v.stock = 0), 0) AS sold_out,
+                       COALESCE(SUM(v.stock > 0 AND v.stock <= $lowAt), 0) AS low_stock
                 FROM finals_products p
                 JOIN finals_collections c ON c.collection_id = p.collection_id
                 LEFT JOIN finals_product_variants v ON v.product_id = p.product_id
@@ -266,6 +269,20 @@ class ProductClass extends Database
     public function updateVariantStock($variantId, $stock)
     {
         return $this->execute("UPDATE finals_product_variants SET stock = ? WHERE variant_id = ?", [max(0, (int) $stock), $variantId]);
+    }
+
+    // Restock every phone of one case at once.
+    // 'top_up' raises anything below $amount to $amount (never lowers stock); 'add' adds $amount to every phone.
+    public function bulkUpdateStock($productId, $mode, $amount)
+    {
+        $amount = max(0, (int) $amount);
+        if ($mode === 'top_up') {
+            return $this->execute("UPDATE finals_product_variants SET stock = ? WHERE product_id = ? AND stock < ?", [$amount, $productId, $amount]);
+        }
+        if ($mode === 'add') {
+            return $this->execute("UPDATE finals_product_variants SET stock = stock + ? WHERE product_id = ?", [$amount, $productId]);
+        }
+        return false;
     }
 
     // Reduce stock after a paid order (never below zero).

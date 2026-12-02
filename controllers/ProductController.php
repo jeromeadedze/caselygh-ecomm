@@ -9,6 +9,7 @@ require_once __DIR__ . "/../classes/ProductClass.php";
 class ProductController
 {
     const LATEST_DESIGNS = 4; // how many cases the home page row shows
+    const LOW_STOCK = 3;      // a phone with this many or fewer left counts as low
 
     private $productModel;
 
@@ -114,7 +115,15 @@ class ProductController
 
     public function getAllProductsAdmin()
     {
-        return $this->productModel->getAllProductsAdmin();
+        return $this->productModel->getAllProductsAdmin(self::LOW_STOCK);
+    }
+
+    public function bulkUpdateStock($productId, $mode, $amount)
+    {
+        if (!in_array($mode, ['top_up', 'add'], true) || (int) $amount < 1 || (int) $amount > 10000) {
+            return false;
+        }
+        return $this->productModel->bulkUpdateStock((int) $productId, $mode, (int) $amount);
     }
 
     public function getVariantsForProduct($productId)

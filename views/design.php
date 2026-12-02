@@ -307,10 +307,9 @@ define('MAX_STUDIO_PHOTOS', 36);
 
 <!-- Guests: drafts need an account. The design is kept in this browser while they log in. -->
 <dialog class="signin-dialog" id="draft-signin" aria-labelledby="draft-signin-title">
-    <h2 class="section-title-sm" id="draft-signin-title">Log in to save your design</h2>
-    <p class="muted">Drafts are kept in your Casely account, so you can finish your case later on any device.</p>
-    <p class="small muted" style="margin-top: .5rem;">We'll hold on to this design while you log in and save it for you straight after.</p>
-    <div class="button-row" style="margin-top: 1.25rem;">
+    <h2 class="section-title-sm" id="draft-signin-title" tabindex="-1" autofocus>Log in to save your design</h2>
+    <p class="muted">Drafts live in your Casely account, so you can finish your case on any device. We'll keep this design while you log in and save it straight after.</p>
+    <div class="button-row">
         <a href="<?php echo $ROOT_DIR; ?>/views/login.php?next=studio" class="btn btn-primary" data-keep-design>Log in</a>
         <a href="<?php echo $ROOT_DIR; ?>/views/register.php?next=studio" class="btn btn-outline" data-keep-design>Create account</a>
     </div>

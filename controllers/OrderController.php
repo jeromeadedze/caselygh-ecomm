@@ -12,6 +12,12 @@ class OrderController
 
     // Every status an order can have, in the order it normally moves through them.
     const STATUSES = ['pending_payment', 'paid', 'printing', 'out_for_delivery', 'delivered', 'cancelled'];
+    // The usual next step for each status, and the button that takes it. Awaiting payment waits for Paystack.
+    const NEXT_STEP = [
+        'paid' => ['printing', 'Start printing'],
+        'printing' => ['out_for_delivery', 'Send for delivery'],
+        'out_for_delivery' => ['delivered', 'Mark delivered'],
+    ];
 
     public function __construct()
     {

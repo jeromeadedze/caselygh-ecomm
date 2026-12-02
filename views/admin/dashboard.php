@@ -15,8 +15,8 @@ $summary = $orderCtrl->getSalesSummary();
 $bestSellers = $orderCtrl->getBestSellers(5);
 $recent = $orderCtrl->getAllOrders(null, 6);
 $productCtrl = new ProductController();
-$lowStock = $productCtrl->getLowStockVariants(3);
-$lowStockTotal = $productCtrl->countLowStockVariants(3);
+$lowStock = $productCtrl->getLowStockVariants(ProductController::LOW_STOCK);
+$lowStockTotal = $productCtrl->countLowStockVariants(ProductController::LOW_STOCK);
 $customers = (new CustomerController())->countCustomers();
 ?>
 
@@ -60,7 +60,26 @@ $customers = (new CustomerController())->countCustomers();
         </section>
 
         <section>
-            <h2 class="section-title">Best sellers</h2>
+            <div class="section-head">
+                <h2 class="section-title">Low stock</h2>
+                <a href="products.php#all-cases" class="text-link">Manage stock &rarr;</a>
+            </div>
+            <?php if (!$lowStock): ?>
+                <p class="muted">Every case has more than <?php echo ProductController::LOW_STOCK; ?> in stock for each phone.</p>
+            <?php else: ?>
+                <p class="muted small low-stock-note">Showing <?php echo count($lowStock); ?> of <?php echo $lowStockTotal; ?> with <?php echo ProductController::LOW_STOCK; ?> or fewer left, lowest first.</p>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Low stock table">
+                    <table class="table">
+                        <thead><tr><th scope="col">Case</th><th scope="col">Phone</th><th scope="col">Left</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($lowStock as $v): ?>
+                            <tr><td><a href="products.php?edit=<?php echo (int) $v['product_id']; ?>" class="text-link"><?php echo e($v['product_title']); ?></a> (<?php echo e($v['case_type']); ?>)</td><td><?php echo e($v['model_name']); ?></td><td><?php echo (int) $v['stock']; ?></td></tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+            <h2 class="section-title best-sellers-title">Best sellers</h2>
             <?php if (!$bestSellers): ?>
                 <p class="muted">Best sellers appear once orders are paid.</p>
             <?php else: ?>
@@ -76,25 +95,6 @@ $customers = (new CustomerController())->countCustomers();
                 </div>
             <?php endif; ?>
 
-            <div class="section-head low-stock-head">
-                <h2 class="section-title">Low stock</h2>
-                <a href="products.php#all-cases" class="text-link">Manage stock &rarr;</a>
-            </div>
-            <?php if (!$lowStock): ?>
-                <p class="muted">Every case has more than 3 in stock for each phone.</p>
-            <?php else: ?>
-                <p class="muted small low-stock-note">Showing <?php echo count($lowStock); ?> of <?php echo $lowStockTotal; ?> with 3 or fewer left, lowest first.</p>
-                <div class="table-wrap" tabindex="0" role="region" aria-label="Low stock table">
-                    <table class="table">
-                        <thead><tr><th scope="col">Case</th><th scope="col">Phone</th><th scope="col">Left</th></tr></thead>
-                        <tbody>
-                        <?php foreach ($lowStock as $v): ?>
-                            <tr><td><a href="products.php?edit=<?php echo (int) $v['product_id']; ?>" class="text-link"><?php echo e($v['product_title']); ?></a> (<?php echo e($v['case_type']); ?>)</td><td><?php echo e($v['model_name']); ?></td><td><?php echo (int) $v['stock']; ?></td></tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php endif; ?>
         </section>
     </div>
 </div>

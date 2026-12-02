@@ -91,23 +91,64 @@ $latestMax = ProductController::LATEST_DESIGNS;
             </form>
         </section>
 
-        <?php if ($editing && $variants): ?>
-            <section class="form-card">
+        <?php if ($editing && $variants):
+            // One row per phone, with its Standard and Tough stock side by side.
+            $lowAt = ProductController::LOW_STOCK;
+            $byPhone = [];
+            foreach ($variants as $v) {
+                $byPhone[$v['model_id']]['name'] = $v['model_name'];
+                $byPhone[$v['model_id']][$v['case_type']] = $v;
+            }
+            $soldOut = count(array_filter($variants, fn($v) => (int) $v['stock'] === 0));
+            $low = count(array_filter($variants, fn($v) => $v['stock'] > 0 && $v['stock'] <= $lowAt));
+            $stockInput = function ($v) use ($lowAt) {
+                if (!$v) return '<span class="muted small">Not made</span>';
+                $n = (int) $v['stock'];
+                $flag = $n === 0 ? '<span class="status status-cancelled">Sold out</span>' : ($n <= $lowAt ? '<span class="status status-pending">Low</span>' : '');
+                return '<div class="stock-cell"><label class="visually-hidden" for="stock-' . (int) $v['variant_id'] . '">' . e($v['model_name'] . ' ' . $v['case_type']) . ' stock</label>'
+                    . '<input type="number" min="0" max="10000" inputmode="numeric" id="stock-' . (int) $v['variant_id'] . '" name="stock[' . (int) $v['variant_id'] . ']" value="' . $n . '" class="input stock-input">' . $flag . '</div>';
+            };
+        ?>
+            <section class="form-card" id="stock">
                 <h2 class="section-title-sm">Stock per phone</h2>
-                <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST" data-keep-place>
+                <p class="muted small stock-summary">
+                    <?php echo count($byPhone); ?> phones<?php if ($soldOut): ?> · <strong class="text-danger"><?php echo $soldOut; ?> sold out</strong><?php endif; ?><?php if ($low): ?> · <strong><?php echo $low; ?> low (<?php echo $lowAt; ?> or fewer)</strong><?php endif; ?><?php if (!$soldOut && !$low): ?> · everything is in stock<?php endif; ?>.
+                    Stock goes down by itself when an order is paid.
+                </p>
+
+                <div class="stock-bulk">
+                    <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST" class="inline-form">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="product_id" value="<?php echo (int) $editing['product_id']; ?>">
+                        <input type="hidden" name="bulk" value="top_up">
+                        <label for="top-up-amount">Top up every phone to</label>
+                        <input type="number" id="top-up-amount" name="amount" class="input stock-input" min="1" max="10000" value="20" required>
+                        <button type="submit" class="btn btn-dark btn-sm">Top up</button>
+                    </form>
+                    <p class="field-note">Only raises phones below that number. Nothing goes down.</p>
+                    <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST" class="inline-form">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="product_id" value="<?php echo (int) $editing['product_id']; ?>">
+                        <input type="hidden" name="bulk" value="add">
+                        <label for="add-amount">New delivery: add</label>
+                        <input type="number" id="add-amount" name="amount" class="input stock-input" min="1" max="10000" value="10" required>
+                        <span>to every phone</span>
+                        <button type="submit" class="btn btn-outline btn-sm">Add</button>
+                    </form>
+                </div>
+
+                <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST">
                     <?php echo csrf_field(); ?>
                     <input type="hidden" name="product_id" value="<?php echo (int) $editing['product_id']; ?>">
                     <div class="table-wrap" tabindex="0" role="region" aria-label="Stock per phone table">
-                        <table class="table">
-                            <thead><tr><th scope="col">Phone</th><th scope="col">Type</th><th scope="col">Price</th><th scope="col">In stock</th></tr></thead>
+                        <table class="table stock-table">
+                            <thead><tr><th scope="col">Phone</th><th scope="col">Standard · <?php echo ghs($editing['product_price']); ?></th><th scope="col">Tough · <?php echo ghs($editing['product_price'] + TOUGH_EXTRA); ?></th></tr></thead>
                             <tbody>
-                            <?php foreach ($variants as $v): ?>
+                            <?php foreach ($byPhone as $phone): ?>
                                 <tr>
-                                    <td><?php echo e($v['model_name']); ?></td>
-                                    <td><?php echo e($v['case_type']); ?></td>
-                                    <td><?php echo ghs($v['variant_price']); ?></td>
-                                    <td><label class="visually-hidden" for="stock-<?php echo (int) $v['variant_id']; ?>">Stock for <?php echo e($v['model_name'] . ' ' . $v['case_type']); ?></label>
-                                        <input type="number" min="0" id="stock-<?php echo (int) $v['variant_id']; ?>" name="stock[<?php echo (int) $v['variant_id']; ?>]" value="<?php echo (int) $v['stock']; ?>" class="input" style="max-width:6rem"></td>
+                                    <td><?php echo e($phone['name']); ?></td>
+                                    <td><?php echo $stockInput($phone['Standard'] ?? null); ?></td>
+                                    <td><?php echo $stockInput($phone['Tough'] ?? null); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                             </tbody>
@@ -121,17 +162,35 @@ $latestMax = ProductController::LATEST_DESIGNS;
         <section id="all-cases">
             <h2 class="section-title-sm">All cases</h2>
             <p class="muted small latest-note"><strong>Latest designs on the home page: <?php echo $latestCount; ?> of <?php echo $latestMax; ?> chosen.</strong> The newest cases fill any empty places.</p>
+            <?php
+            $needRestock = array_filter($products, fn($p) => $p['sold_out'] > 0 || $p['low_stock'] > 0);
+            $onlyRestock = ($_GET['stock'] ?? '') === 'restock';
+            $listed = $onlyRestock ? $needRestock : $products;
+            ?>
+            <nav class="chip-row" aria-label="Filter cases">
+                <a href="products.php#all-cases" class="chip <?php echo $onlyRestock ? '' : 'is-on'; ?>" <?php echo $onlyRestock ? '' : 'aria-current="page"'; ?>>All cases (<?php echo count($products); ?>)</a>
+                <a href="products.php?stock=restock#all-cases" class="chip <?php echo $onlyRestock ? 'is-on' : ''; ?>" <?php echo $onlyRestock ? 'aria-current="page"' : ''; ?>>Needs restock (<?php echo count($needRestock); ?>)</a>
+            </nav>
+            <?php if ($onlyRestock && !$listed): ?><p class="muted">Nothing needs restocking. Every phone has more than <?php echo ProductController::LOW_STOCK; ?> of every case.</p><?php endif; ?>
             <div class="table-wrap" tabindex="0" role="region" aria-label="All cases table">
                 <table class="table">
                     <thead><tr><th scope="col"><span class="visually-hidden">Photo</span></th><th scope="col">Case</th><th scope="col">Price</th><th scope="col">Phones</th><th scope="col">Stock</th><th scope="col">Shown</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
                     <tbody>
-                    <?php foreach ($products as $p): ?>
+                    <?php foreach ($listed as $p): ?>
                         <tr id="case-<?php echo (int) $p['product_id']; ?>">
                             <td><?php if ($p['product_image']): ?><img class="admin-thumb" src="<?php echo $ROOT_DIR; ?>/images/products/<?php echo e($p['product_image']); ?>" alt=""><?php endif; ?></td>
                             <td><strong><?php echo e($p['product_title']); ?></strong><br><span class="muted small"><?php echo e($p['collection_name']); ?></span><?php if ($p['featured_at'] && $p['is_active']): ?><br><span class="status status-approved">Latest design</span><?php endif; ?></td>
                             <td><?php echo ghs($p['product_price']); ?></td>
                             <td><?php echo (int) $p['model_count']; ?></td>
-                            <td><?php echo (int) $p['total_stock']; ?></td>
+                            <td><div class="stock-health">
+                                <?php if ($p['sold_out'] || $p['low_stock']): ?>
+                                    <?php if ($p['sold_out']): ?><span class="status status-cancelled"><?php echo (int) $p['sold_out']; ?> sold out</span><?php endif; ?>
+                                    <?php if ($p['low_stock']): ?><span class="status status-pending"><?php echo (int) $p['low_stock']; ?> low</span><?php endif; ?>
+                                    <a href="products.php?edit=<?php echo (int) $p['product_id']; ?>#stock" class="text-link small">Restock<span class="visually-hidden"> <?php echo e($p['product_title']); ?></span></a>
+                                <?php else: ?>
+                                    <span class="muted small"><?php echo number_format((int) $p['total_stock']); ?> in stock</span>
+                                <?php endif; ?>
+                            </div></td>
                             <td><span class="status <?php echo $p['is_active'] ? 'status-approved' : 'status-hidden'; ?>"><?php echo $p['is_active'] ? 'Shown' : 'Hidden'; ?></span></td>
                             <td>
                                 <div class="row-actions">

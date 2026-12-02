@@ -64,17 +64,46 @@ $orders = $orderCtrl->getAllOrders($status ?: null, $perPage, ($page - 1) * $per
                         </td>
                         <td><?php echo ghs($o['total']); ?></td>
                         <td>
-                            <form action="<?php echo $ROOT_DIR; ?>/actions/update_order_status_action.php" method="POST" data-keep-place class="inline-form">
-                                <?php echo csrf_field(); ?>
-                                <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
-                                <label class="visually-hidden" for="status-<?php echo (int) $o['order_id']; ?>">Status for <?php echo e($o['invoice_no']); ?></label>
-                                <select name="order_status" id="status-<?php echo (int) $o['order_id']; ?>" class="input">
-                                    <?php foreach (OrderController::STATUSES as $s): ?>
-                                        <option value="<?php echo $s; ?>" <?php echo $o['order_status'] === $s ? 'selected' : ''; ?>><?php echo order_status_label($s); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <button type="submit" class="btn btn-dark btn-sm">Save</button>
-                            </form>
+                            <?php
+                            $statusAction = $ROOT_DIR . '/actions/update_order_status_action.php';
+                            $next = OrderController::NEXT_STEP[$o['order_status']] ?? null;
+                            $others = array_diff(OrderController::STATUSES, [$o['order_status'], $next[0] ?? '', 'cancelled']);
+                            ?>
+                            <div class="order-status">
+                                <span class="status status-<?php echo e($o['order_status']); ?>"><?php echo order_status_label($o['order_status']); ?></span>
+                                <?php if ($next): ?>
+                                    <form action="<?php echo $statusAction; ?>" method="POST" data-keep-place>
+                                        <?php echo csrf_field(); ?>
+                                        <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
+                                        <input type="hidden" name="order_status" value="<?php echo $next[0]; ?>">
+                                        <button type="submit" class="btn btn-dark btn-sm"><?php echo $next[1]; ?><span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></button>
+                                    </form>
+                                <?php endif; ?>
+                                <details class="order-details status-menu">
+                                    <summary>Change<span class="visually-hidden"> status of <?php echo e($o['invoice_no']); ?></span></summary>
+                                    <div class="status-menu-list">
+                                        <?php foreach ($others as $s): ?>
+                                            <form action="<?php echo $statusAction; ?>" method="POST" data-keep-place>
+                                                <?php echo csrf_field(); ?>
+                                                <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
+                                                <input type="hidden" name="order_status" value="<?php echo $s; ?>">
+                                                <button type="submit" class="btn btn-outline btn-xs"><?php echo order_status_label($s); ?></button>
+                                            </form>
+                                        <?php endforeach; ?>
+                                        <?php if ($o['order_status'] !== 'cancelled'): ?>
+                                            <form action="<?php echo $statusAction; ?>" method="POST" data-keep-place
+                                                  data-confirm-title="Cancel order <?php echo e($o['invoice_no']); ?>?"
+                                                  data-confirm-body="The customer will see this order as cancelled on their tracking page. You can change the status back later."
+                                                  data-confirm-yes="Cancel order" data-confirm-no="Keep order">
+                                                <?php echo csrf_field(); ?>
+                                                <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
+                                                <input type="hidden" name="order_status" value="cancelled">
+                                                <button type="submit" class="btn btn-outline btn-xs status-cancel">Cancel order</button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </div>
+                                </details>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>

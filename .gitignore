@@ -17,3 +17,6 @@ database/backups/
 
 # Claude Code local tooling
 .claude/
+
+# Demo account logins (passwords live here, never in git)
+database/demo/

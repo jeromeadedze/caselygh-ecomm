@@ -111,7 +111,7 @@ $navLinks = [
         </div>
         <nav class="mobile-nav" aria-label="Main (mobile)">
             <?php foreach ($navLinks as $key => [$label, $href]): ?>
-                <a href="<?php echo $href; ?>" class="<?php echo $active_nav === $key ? 'is-active' : ''; ?>"><?php echo $label; ?></a>
+                <a href="<?php echo $href; ?>" class="<?php echo $active_nav === $key ? 'is-active' : ''; ?>" <?php echo $active_nav === $key ? 'aria-current="page"' : ''; ?>><?php echo $label; ?></a>
             <?php endforeach; ?>
         </nav>
     </header>
