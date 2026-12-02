@@ -9,7 +9,11 @@ require_once __DIR__ . '/../layout/header.php';
 require_once __DIR__ . '/../../controllers/CollabController.php';
 
 $status = isset(CollabController::STATUSES[$_GET['status'] ?? '']) ? $_GET['status'] : 'new';
-$requests = (new CollabController())->getByStatus($status);
+$collabCtrl = new CollabController();
+$perPage = 25;
+$pages = max(1, (int) ceil($collabCtrl->countByStatus($status) / $perPage));
+$page = min($pages, max(1, (int) ($_GET['page'] ?? 1)));
+$requests = $collabCtrl->getByStatus($status, $perPage, ($page - 1) * $perPage);
 // Buttons offered for each tab: the status a request moves to, and the button label.
 $moves = [
     'new' => ['replied' => 'Mark as replied', 'archived' => 'Archive'],
@@ -64,6 +68,10 @@ $moves = [
                 </article>
             <?php endforeach; ?>
         </div>
+        <?php
+        $pageUrl = fn($n) => 'collabs.php?' . http_build_query(array_filter(['status' => $status === 'new' ? '' : $status, 'page' => $n > 1 ? $n : '']));
+        include __DIR__ . '/../layout/pagination.php';
+        ?>
     <?php endif; ?>
 </div>
 

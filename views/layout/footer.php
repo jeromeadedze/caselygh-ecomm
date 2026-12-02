@@ -1,23 +1,39 @@
-<?php $ROOT_DIR = $ROOT_DIR ?? root_dir(); ?>
+<?php
+$ROOT_DIR = $ROOT_DIR ?? root_dir();
+// Email list sign-up: shown once after signing up, or with the problem to fix.
+$signupDone = $_SESSION['signup_done'] ?? null;
+$signupError = $_SESSION['signup_error'] ?? null;
+$signupOld = $_SESSION['signup_old'] ?? null;
+unset($_SESSION['signup_done'], $_SESSION['signup_error'], $_SESSION['signup_old']);
+?>
     </main>
 
     <footer class="site-footer">
         <?php if (!isset($admin_page)): ?>
-            <div class="container footer-signup">
+            <div class="container footer-signup" id="footer-signup">
                 <div>
                     <h2 class="footer-signup-title">Get new drops first</h2>
                     <p class="muted-on-dark">New designs, restocks and offers by email, now and then. Leave the list any time.</p>
                 </div>
-                <form action="<?php echo $ROOT_DIR; ?>/actions/subscribe_action.php" method="POST" class="footer-signup-form" data-pending="Signing up…">
-                    <?php echo csrf_field(); ?>
-                    <label class="visually-hidden" for="signup-email">Email address</label>
-                    <input type="email" name="email" id="signup-email" class="input" maxlength="150" autocomplete="email" required
-                           placeholder="you@example.com" value="<?php echo e($_SESSION['customer_email'] ?? ''); ?>">
-                    <div class="spam-trap" aria-hidden="true">
-                        <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                <?php if ($signupDone): ?>
+                    <div class="signup-done" role="status" tabindex="-1" data-focus-after>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        <p><strong>You're on the list.</strong> We'll email new drops and offers to <span class="signup-done-email"><?php echo e($signupDone); ?></span>.</p>
                     </div>
-                    <button type="submit" class="btn btn-primary">Sign up</button>
-                </form>
+                <?php else: ?>
+                    <form action="<?php echo $ROOT_DIR; ?>/actions/subscribe_action.php" method="POST" class="footer-signup-form" data-pending="Signing up…" data-inline="#footer-signup">
+                        <?php echo csrf_field(); ?>
+                        <label class="visually-hidden" for="signup-email">Email address</label>
+                        <input type="email" name="email" id="signup-email" class="input" maxlength="150" autocomplete="email" required
+                               placeholder="you@example.com" value="<?php echo e($signupOld ?? ($_SESSION['customer_email'] ?? '')); ?>"
+                               <?php if ($signupError): ?>aria-invalid="true" aria-describedby="signup-error"<?php endif; ?>>
+                        <div class="spam-trap" aria-hidden="true">
+                            <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Sign up</button>
+                        <?php if ($signupError): ?><p class="footer-signup-error" id="signup-error"><?php echo e($signupError); ?></p><?php endif; ?>
+                    </form>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
         <div class="container footer-grid">

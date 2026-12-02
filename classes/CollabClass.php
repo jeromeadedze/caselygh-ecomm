@@ -10,24 +10,32 @@ class CollabClass extends Database
 {
     public function addRequest($customerId, $name, $instagram, $contact, $idea)
     {
-        $sql = "INSERT INTO collab_requests (customer_id, name, instagram, contact, idea) VALUES (?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO finals_collab_requests (customer_id, name, instagram, contact, idea) VALUES (?, ?, ?, ?, ?)";
         return $this->execute($sql, [$customerId, $name, $instagram, $contact, $idea]);
     }
 
-    public function getByStatus($status)
+    public function getByStatus($status, $limit, $offset = 0)
     {
         $order = $status === 'new' ? 'ASC' : 'DESC';
-        return $this->fetchAll("SELECT * FROM collab_requests WHERE status = ? ORDER BY created_at $order, request_id $order", [$status]);
+        $sql = "SELECT * FROM finals_collab_requests WHERE status = ? ORDER BY created_at $order, request_id $order
+                LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+        return $this->fetchAll($sql, [$status]);
+    }
+
+    public function countByStatus($status)
+    {
+        $row = $this->fetchOne("SELECT COUNT(*) AS total FROM finals_collab_requests WHERE status = ?", [$status]);
+        return (int) ($row['total'] ?? 0);
     }
 
     public function countNew()
     {
-        $row = $this->fetchOne("SELECT COUNT(*) AS total FROM collab_requests WHERE status = 'new'");
+        $row = $this->fetchOne("SELECT COUNT(*) AS total FROM finals_collab_requests WHERE status = 'new'");
         return (int) ($row['total'] ?? 0);
     }
 
     public function setStatus($requestId, $status)
     {
-        return $this->executeCount("UPDATE collab_requests SET status = ? WHERE request_id = ?", [$status, $requestId]) > 0;
+        return $this->executeCount("UPDATE finals_collab_requests SET status = ? WHERE request_id = ?", [$status, $requestId]) > 0;
     }
 }

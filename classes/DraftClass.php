@@ -12,7 +12,7 @@ class DraftClass extends Database
 {
     public function createDraft($customerId, $name, $modelId, $settingsJson, $photosJson, $preview)
     {
-        $sql = "INSERT INTO design_drafts (customer_id, draft_name, model_id, settings, photos, preview_image)
+        $sql = "INSERT INTO finals_design_drafts (customer_id, draft_name, model_id, settings, photos, preview_image)
                 VALUES (?, ?, ?, ?, ?, ?)";
         $ok = $this->execute($sql, [$customerId, $name, $modelId, $settingsJson, $photosJson, $preview]);
         return $ok ? (int) $this->getLastInsertId() : false;
@@ -20,7 +20,7 @@ class DraftClass extends Database
 
     public function updateDraft($draftId, $customerId, $name, $modelId, $settingsJson, $photosJson, $preview)
     {
-        $sql = "UPDATE design_drafts
+        $sql = "UPDATE finals_design_drafts
                 SET draft_name = ?, model_id = ?, settings = ?, photos = ?, preview_image = ?, updated_at = CURRENT_TIMESTAMP
                 WHERE draft_id = ? AND customer_id = ?";
         return $this->execute($sql, [$name, $modelId, $settingsJson, $photosJson, $preview, $draftId, $customerId]);
@@ -29,8 +29,8 @@ class DraftClass extends Database
     public function getDraft($draftId, $customerId)
     {
         $sql = "SELECT d.*, m.model_name
-                FROM design_drafts d
-                LEFT JOIN phone_models m ON m.model_id = d.model_id
+                FROM finals_design_drafts d
+                LEFT JOIN finals_phone_models m ON m.model_id = d.model_id
                 WHERE d.draft_id = ? AND d.customer_id = ?";
         return $this->fetchOne($sql, [$draftId, $customerId]);
     }
@@ -38,8 +38,8 @@ class DraftClass extends Database
     public function getDraftsByCustomer($customerId)
     {
         $sql = "SELECT d.draft_id, d.draft_name, d.preview_image, d.updated_at, m.model_name
-                FROM design_drafts d
-                LEFT JOIN phone_models m ON m.model_id = d.model_id
+                FROM finals_design_drafts d
+                LEFT JOIN finals_phone_models m ON m.model_id = d.model_id
                 WHERE d.customer_id = ?
                 ORDER BY d.updated_at DESC";
         return $this->fetchAll($sql, [$customerId]);
@@ -47,13 +47,13 @@ class DraftClass extends Database
 
     public function deleteDraft($draftId, $customerId)
     {
-        return $this->execute("DELETE FROM design_drafts WHERE draft_id = ? AND customer_id = ?", [$draftId, $customerId]);
+        return $this->execute("DELETE FROM finals_design_drafts WHERE draft_id = ? AND customer_id = ?", [$draftId, $customerId]);
     }
 
     // Every file name still used by any of this customer's drafts (photos and previews).
     public function getFilesInUse($customerId)
     {
-        $rows = $this->fetchAll("SELECT photos, preview_image FROM design_drafts WHERE customer_id = ?", [$customerId]);
+        $rows = $this->fetchAll("SELECT photos, preview_image FROM finals_design_drafts WHERE customer_id = ?", [$customerId]);
         $files = [];
         foreach ($rows as $r) {
             foreach ((array) json_decode($r['photos'], true) as $f) {

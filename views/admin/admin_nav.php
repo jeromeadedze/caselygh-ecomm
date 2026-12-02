@@ -23,7 +23,7 @@ $adminLinks = [
 <nav class="admin-nav" aria-label="Admin">
     <?php foreach ($adminLinks as $key => [$label, $file, $count]): ?>
         <a href="<?php echo $ROOT_DIR; ?>/views/admin/<?php echo $file; ?>" class="<?php echo $admin_page === $key ? 'is-active' : ''; ?>" <?php echo $admin_page === $key ? 'aria-current="page"' : ''; ?>>
-            <?php echo $label; ?><?php if ($count): ?><span class="badge"><?php echo $count; ?><span class="visually-hidden"> waiting</span></span><?php endif; ?>
+            <?php echo $label; ?><?php if ($count): ?><span class="badge"><?php echo number_format($count); ?><span class="visually-hidden"> waiting</span></span><?php endif; ?>
         </a>
     <?php endforeach; ?>
 </nav>

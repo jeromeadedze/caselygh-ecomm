@@ -24,7 +24,7 @@ class OrderClass extends Database
             $this->beginTransaction();
 
             $invoice = $this->newInvoiceNo();
-            $sql = "INSERT INTO orders (customer_id, invoice_no, tracking_token, order_status, delivery_name, delivery_phone,
+            $sql = "INSERT INTO finals_orders (customer_id, invoice_no, tracking_token, order_status, delivery_name, delivery_phone,
                                         delivery_address, delivery_city, subtotal, delivery_fee, total)
                     VALUES (?, ?, ?, 'pending_payment', ?, ?, ?, ?, ?, ?, ?)";
             $this->execute($sql, [
@@ -33,7 +33,7 @@ class OrderClass extends Database
             ]);
             $orderId = (int) $this->getLastInsertId();
 
-            $itemSql = "INSERT INTO orderdetails (order_id, variant_id, design_id, item_name, qty, unit_price)
+            $itemSql = "INSERT INTO finals_orderdetails (order_id, variant_id, design_id, item_name, qty, unit_price)
                         VALUES (?, ?, ?, ?, ?, ?)";
             foreach ($items as $item) {
                 $name = $item['item_name'] . ' · ' . $item['model_name'] . ' · ' . $item['case_type'];
@@ -57,7 +57,7 @@ class OrderClass extends Database
     {
         do {
             $invoice = 'CSL-' . random_int(10000000, 99999999);
-        } while ($this->fetchOne("SELECT order_id FROM orders WHERE invoice_no = ?", [$invoice]));
+        } while ($this->fetchOne("SELECT order_id FROM finals_orders WHERE invoice_no = ?", [$invoice]));
         return $invoice;
     }
 
@@ -69,28 +69,28 @@ class OrderClass extends Database
 
     public function getOrderByToken($token)
     {
-        return $this->fetchOne("SELECT * FROM orders WHERE tracking_token = ?", [$token]);
+        return $this->fetchOne("SELECT * FROM finals_orders WHERE tracking_token = ?", [$token]);
     }
 
     // Orders from before tracking have no token yet. Returns the order's token, making one if needed.
     public function ensureTrackingToken($orderId)
     {
-        $this->execute("UPDATE orders SET tracking_token = ? WHERE order_id = ? AND tracking_token IS NULL", [self::newTrackingToken(), $orderId]);
-        $row = $this->fetchOne("SELECT tracking_token FROM orders WHERE order_id = ?", [$orderId]);
+        $this->execute("UPDATE finals_orders SET tracking_token = ? WHERE order_id = ? AND tracking_token IS NULL", [self::newTrackingToken(), $orderId]);
+        $row = $this->fetchOne("SELECT tracking_token FROM finals_orders WHERE order_id = ?", [$orderId]);
         return $row['tracking_token'] ?? null;
     }
 
     // The latest date the order reached each status, as ['printing' => '2026-11-06 10:00:00', ...]
     public function getStatusDates($orderId)
     {
-        $rows = $this->fetchAll("SELECT status, MAX(changed_at) AS changed_at FROM order_status_history WHERE order_id = ? GROUP BY status", [$orderId]);
+        $rows = $this->fetchAll("SELECT status, MAX(changed_at) AS changed_at FROM finals_order_status_history WHERE order_id = ? GROUP BY status", [$orderId]);
         return array_column($rows, 'changed_at', 'status');
     }
 
     public function getOrder($orderId)
     {
         $sql = "SELECT o.*, c.customer_name, c.customer_email
-                FROM orders o JOIN customer c ON c.customer_id = o.customer_id
+                FROM finals_orders o JOIN finals_customer c ON c.customer_id = o.customer_id
                 WHERE o.order_id = ?";
         return $this->fetchOne($sql, [$orderId]);
     }
@@ -98,24 +98,24 @@ class OrderClass extends Database
     public function getOrderItems($orderId)
     {
         $sql = "SELECT od.*, v.product_id, p.product_image, d.design_image, d.status AS design_status
-                FROM orderdetails od
-                LEFT JOIN product_variants v ON v.variant_id = od.variant_id
-                LEFT JOIN products p ON p.product_id = v.product_id
-                LEFT JOIN custom_designs d ON d.design_id = od.design_id
+                FROM finals_orderdetails od
+                LEFT JOIN finals_product_variants v ON v.variant_id = od.variant_id
+                LEFT JOIN finals_products p ON p.product_id = v.product_id
+                LEFT JOIN finals_custom_designs d ON d.design_id = od.design_id
                 WHERE od.order_id = ?";
         return $this->fetchAll($sql, [$orderId]);
     }
 
     public function getOrdersByCustomer($customerId)
     {
-        $sql = "SELECT o.*, (SELECT COALESCE(SUM(qty), 0) FROM orderdetails WHERE order_id = o.order_id) AS item_count
-                FROM orders o WHERE o.customer_id = ? ORDER BY o.order_date DESC";
+        $sql = "SELECT o.*, (SELECT COALESCE(SUM(qty), 0) FROM finals_orderdetails WHERE order_id = o.order_id) AS item_count
+                FROM finals_orders o WHERE o.customer_id = ? ORDER BY o.order_date DESC";
         return $this->fetchAll($sql, [$customerId]);
     }
 
     public function countAllOrders($status = null)
     {
-        $sql = "SELECT COUNT(*) AS total FROM orders" . ($status ? " WHERE order_status = ?" : "");
+        $sql = "SELECT COUNT(*) AS total FROM finals_orders" . ($status ? " WHERE order_status = ?" : "");
         $row = $this->fetchOne($sql, $status ? [$status] : []);
         return (int) ($row['total'] ?? 0);
     }
@@ -123,8 +123,8 @@ class OrderClass extends Database
     public function getAllOrders($status = null, $limit = 0, $offset = 0)
     {
         $sql = "SELECT o.*, c.customer_name, c.customer_email,
-                       (SELECT COALESCE(SUM(qty), 0) FROM orderdetails WHERE order_id = o.order_id) AS item_count
-                FROM orders o JOIN customer c ON c.customer_id = o.customer_id";
+                       (SELECT COALESCE(SUM(qty), 0) FROM finals_orderdetails WHERE order_id = o.order_id) AS item_count
+                FROM finals_orders o JOIN finals_customer c ON c.customer_id = o.customer_id";
         $params = [];
         if ($status) {
             $sql .= " WHERE o.order_status = ?";
@@ -142,9 +142,9 @@ class OrderClass extends Database
         try {
             $this->beginTransaction();
             // Saving the status an order already has isn't a change, so it adds no history.
-            $changed = $this->executeCount("UPDATE orders SET order_status = ? WHERE order_id = ? AND order_status <> ?", [$status, $orderId, $status]);
+            $changed = $this->executeCount("UPDATE finals_orders SET order_status = ? WHERE order_id = ? AND order_status <> ?", [$status, $orderId, $status]);
             if ($changed === 1) {
-                $this->execute("INSERT INTO order_status_history (order_id, status) VALUES (?, ?)", [$orderId, $status]);
+                $this->execute("INSERT INTO finals_order_status_history (order_id, status) VALUES (?, ?)", [$orderId, $status]);
             }
             $this->commit();
             return true;
@@ -158,17 +158,17 @@ class OrderClass extends Database
     // ---------- Payments ----------
     public function createPayment($orderId, $reference, $amount)
     {
-        return $this->execute("INSERT INTO payments (order_id, reference, amount) VALUES (?, ?, ?)", [$orderId, $reference, $amount]);
+        return $this->execute("INSERT INTO finals_payments (order_id, reference, amount) VALUES (?, ?, ?)", [$orderId, $reference, $amount]);
     }
 
     public function getPaymentByReference($reference)
     {
-        return $this->fetchOne("SELECT * FROM payments WHERE reference = ?", [$reference]);
+        return $this->fetchOne("SELECT * FROM finals_payments WHERE reference = ?", [$reference]);
     }
 
     public function getPaymentForOrder($orderId)
     {
-        return $this->fetchOne("SELECT * FROM payments WHERE order_id = ? ORDER BY pay_id DESC LIMIT 1", [$orderId]);
+        return $this->fetchOne("SELECT * FROM finals_payments WHERE order_id = ? ORDER BY pay_id DESC LIMIT 1", [$orderId]);
     }
 
     /**
@@ -181,18 +181,18 @@ class OrderClass extends Database
         try {
             $this->beginTransaction();
             $changed = $this->executeCount(
-                "UPDATE payments SET status = 'success', channel = ?, paid_at = NOW() WHERE reference = ? AND status <> 'success'",
+                "UPDATE finals_payments SET status = 'success', channel = ?, paid_at = NOW() WHERE reference = ? AND status <> 'success'",
                 [$channel, $reference]
             );
             if ($changed === 1) {
                 $moved = $this->executeCount(
-                    "UPDATE orders o JOIN payments p ON p.order_id = o.order_id
+                    "UPDATE finals_orders o JOIN finals_payments p ON p.order_id = o.order_id
                      SET o.order_status = 'paid' WHERE p.reference = ? AND o.order_status = 'pending_payment'",
                     [$reference]
                 );
                 if ($moved === 1) {
                     $this->execute(
-                        "INSERT INTO order_status_history (order_id, status) SELECT order_id, 'paid' FROM payments WHERE reference = ?",
+                        "INSERT INTO finals_order_status_history (order_id, status) SELECT order_id, 'paid' FROM finals_payments WHERE reference = ?",
                         [$reference]
                     );
                 }
@@ -208,7 +208,7 @@ class OrderClass extends Database
 
     public function markPaymentFailed($reference)
     {
-        return $this->execute("UPDATE payments SET status = 'failed' WHERE reference = ? AND status = 'pending'", [$reference]);
+        return $this->execute("UPDATE finals_payments SET status = 'failed' WHERE reference = ? AND status = 'pending'", [$reference]);
     }
 
     // ---------- Admin dashboard numbers ----------
@@ -219,17 +219,17 @@ class OrderClass extends Database
                   COALESCE(SUM(CASE WHEN order_status NOT IN ('pending_payment','cancelled') AND DATE(order_date) = CURDATE() THEN total END), 0) AS revenue_today,
                   SUM(order_status NOT IN ('pending_payment','cancelled')) AS paid_orders,
                   SUM(order_status IN ('paid','printing')) AS to_fulfil
-                FROM orders";
+                FROM finals_orders";
         return $this->fetchOne($sql);
     }
 
     public function getBestSellers($limit = 5)
     {
         $sql = "SELECT p.product_title, SUM(od.qty) AS sold
-                FROM orderdetails od
-                JOIN orders o ON o.order_id = od.order_id AND o.order_status NOT IN ('pending_payment','cancelled')
-                JOIN product_variants v ON v.variant_id = od.variant_id
-                JOIN products p ON p.product_id = v.product_id
+                FROM finals_orderdetails od
+                JOIN finals_orders o ON o.order_id = od.order_id AND o.order_status NOT IN ('pending_payment','cancelled')
+                JOIN finals_product_variants v ON v.variant_id = od.variant_id
+                JOIN finals_products p ON p.product_id = v.product_id
                 GROUP BY p.product_id ORDER BY sold DESC LIMIT " . (int) $limit;
         return $this->fetchAll($sql);
     }

@@ -1,5 +1,6 @@
 <?php
-// "Let's collab" request form. Expects $ROOT_DIR, $igUrl, $collabOld and $collabError.
+// "Let's collab" request form. Expects $ROOT_DIR, $igUrl, $collabOld, $collabError and $collabSent
+// (the contact a request was just sent with, which swaps the form for a thank-you).
 // When the owner sends the final questions, change them here and in CollabController::submit().
 $old = fn($key) => e($collabOld[$key] ?? '');
 // Marks the field the server rejected, links it to its message and puts the cursor there.
@@ -9,9 +10,19 @@ $errorText = fn($key) => ($collabError['field'] ?? null) === $key ? '<span class
 ?>
 <div class="form-card collab-form" id="lets-collab">
     <h3 class="section-title">Let's collab</h3>
+    <?php if ($collabSent !== null): ?>
+    <div class="collab-done" role="status" tabindex="-1" data-focus-after>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <div>
+            <p class="section-title-sm">Thanks, we got your idea</p>
+            <p class="muted">The Casely team reads every request and will reply<?php if ($collabSent !== ''): ?> on <strong class="collab-done-contact"><?php echo e($collabSent); ?></strong><?php endif; ?>.</p>
+            <a href="<?php echo $ROOT_DIR; ?>/views/community.php?collab=new#lets-collab" class="text-link">Send another idea</a>
+        </div>
+    </div>
+    <?php else: ?>
     <p class="muted">Have a brand, an artwork or an idea for a case? Tell us about it and the Casely team will get back to you.</p>
 
-    <form action="<?php echo $ROOT_DIR; ?>/actions/collab_request_action.php" method="POST" class="stack" data-pending="Sending…">
+    <form action="<?php echo $ROOT_DIR; ?>/actions/collab_request_action.php" method="POST" class="stack" data-pending="Sending…" data-inline="#lets-collab">
         <?php echo csrf_field(); ?>
         <div class="two-col">
             <label class="field">
@@ -50,4 +61,5 @@ $errorText = fn($key) => ($collabError['field'] ?? null) === $key ? '<span class
             <a href="<?php echo $igUrl; ?>" class="btn btn-outline" target="_blank" rel="noopener">Message us on Instagram<span class="visually-hidden"> (opens in a new tab)</span></a>
         </div>
     </form>
+    <?php endif; ?>
 </div>

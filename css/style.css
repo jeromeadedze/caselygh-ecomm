@@ -271,10 +271,24 @@ main:focus { outline: none; }
 /* Tablets: a smaller ring keeps the call to action in the first screen. */
 @media (min-width: 640px) and (max-width: 56.1875em) { .hero-media { max-width: 26rem; } }
 @media (min-width: 56.25em) {
-  .hero-script { font-size: min(2.25rem, 4cqi); }
-  .hero-copy h1 { font-size: min(3rem, 5.2cqi); }
-  .hero-copy .hero-sub { font-size: 1.125rem; line-height: 1.55; }
+  .hero-script { font-size: min(2rem, 3.6cqi); }
+  .hero-copy h1 { font-size: min(2.75rem, 4.7cqi); }
+  .hero-copy .hero-sub { line-height: 1.55; }
   .hero-actions { margin-top: 1.5rem; }
+  /* The ring is sized to the screen height (up to 51rem) and centred in the space below the
+     header, so the headline and button sit in the middle and no cases are cut off at the top.
+     4.5rem is the header height; 6.5rem leaves 1rem above and below the ring. */
+  .hero { padding-top: 0; }
+  .hero-media {
+    --hero-size: min(100%, clamp(40rem, 100svh - 6.5rem, 51rem));
+    width: var(--hero-size); max-width: none;
+    margin-top: max(1rem, calc((100svh - 4.5rem - var(--hero-size)) / 2));
+  }
+  /* Smaller rings on short screens: the line under the headline narrows to stay inside the C,
+     and the Instagram line goes (the footer still links there) so nothing runs into the stripes.
+     Below 40rem the ring stops shrinking and runs off the bottom of the screen instead. */
+  .hero-copy .hero-sub { font-size: clamp(1rem, 2.4cqi, 1.0625rem); max-width: min(23rem, 46cqi); }
+  @container (max-width: 44rem) { .hero-copy .hero-proof { display: none; } }
 }
 
 /* ---------- Home: how it works ---------- */
@@ -394,6 +408,7 @@ body:has(.studio-tab) .site-footer { padding-bottom: 5.5rem; }
 .phone-fit { display: flex; gap: .6rem; align-items: flex-start; margin-top: 1rem; padding: .8rem 1rem; border-radius: .625rem; background: var(--secondary); color: var(--secondary-foreground); }
 .phone-fit svg { flex: none; margin-top: .15rem; }
 .phone-fit p { margin: 0; overflow-wrap: anywhere; }
+.phone-fit a { white-space: nowrap; }
 .fit-note { display: flex; gap: .4rem; align-items: flex-start; margin: 0 0 .75rem; font-size: .9rem; font-weight: 500; }
 .fit-note svg { flex: none; margin-top: .15rem; color: var(--primary-strong); }
 .fit-note.is-no-fit { color: var(--destructive-text); }
@@ -689,6 +704,27 @@ select.input {
 .collab-form > .muted { margin: .35rem 0 1.25rem; }
 .field-error { color: var(--destructive-text); font-weight: 400; }
 .input[aria-invalid="true"] { border-color: var(--destructive-text); }
+/* Thank-you messages that replace a form after it's sent (footer sign-up, Let's collab). */
+.signup-done, .collab-done { display: flex; gap: .75rem; align-items: flex-start; }
+.signup-done svg, .collab-done svg { flex: none; margin-top: .1rem; }
+.signup-done { align-self: center; color: var(--ink-foreground); }
+.signup-done svg { color: var(--primary); }
+.signup-done-email, .collab-done-contact { overflow-wrap: anywhere; }
+.signup-done p { min-width: 0; }
+.collab-done { margin-top: 1rem; }
+.collab-done svg { color: var(--primary-strong); }
+.collab-done > div { display: grid; gap: .35rem; min-width: 0; }
+.signup-done:focus, .collab-done:focus { outline: none; } /* focused only so screen readers read it out */
+@media (prefers-reduced-motion: no-preference) {
+  .signup-done, .collab-done { animation: done-in .3s var(--ease-settle) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-done, .collab-done { animation: done-fade .3s ease-out both; }
+}
+@keyframes done-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+@keyframes done-fade { from { opacity: 0; } }
+.footer-signup-error { flex: 1 1 100%; margin: 0; color: var(--primary); font-size: .85rem; }
+.footer-signup-form .input[aria-invalid="true"] { border-color: var(--primary); }
 /* Admin collab inbox */
 .collab-inbox { display: grid; gap: 1rem; margin-top: 1.5rem; }
 .collab-request { display: grid; gap: .5rem; }

@@ -27,6 +27,7 @@
   // click can't send it twice (e.g. two orders from a double-clicked Pay).
   document.querySelectorAll('form[data-pending]').forEach((f) => {
     f.addEventListener('submit', (e) => {
+      if (f.matches('[data-inline]') && window.fetch) return; // the in-place handler below shows its own busy state
       if (f.dataset.busy === '1') { e.preventDefault(); return; }
       f.dataset.busy = '1';
       const btn = e.submitter || f.querySelector('[type="submit"]');
@@ -78,8 +79,12 @@
       return;
     }
     f.dataset.busy = '1';
-    if (btn) btn.setAttribute('aria-busy', 'true');
     const label = btn ? btn.getAttribute('aria-label') : null;
+    if (btn) btn.setAttribute('aria-busy', 'true');
+    if (btn && f.dataset.pending) {
+      btn.classList.add('is-busy');
+      btn.textContent = f.dataset.pending;
+    }
     const row = f.closest('[id]');
     const action = f.getAttribute('action');
     try {
@@ -99,7 +104,9 @@
       const newRow = row && row.id ? document.getElementById(row.id) : null;
       const inRow = newRow && newRow.querySelector('form[action="' + action + '"]');
       const same = inRow && label ? [...inRow.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === label) : null;
-      const focusTo = (same && !same.disabled ? same : null)
+      // A field to fix or a confirmation message comes first; otherwise stay on the same button.
+      const focusTo = fresh.querySelector('[aria-invalid="true"], [data-focus-after]')
+        || (same && !same.disabled ? same : null)
         || (inRow && inRow.querySelector('button:not([disabled])'))
         || (newRow && newRow.querySelector('button:not([disabled]), a'))
         || fresh.querySelector('button:not([disabled]), a');

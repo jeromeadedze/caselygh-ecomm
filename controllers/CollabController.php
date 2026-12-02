@@ -90,9 +90,14 @@ class CollabController
         return null;
     }
 
-    public function getByStatus($status)
+    public function getByStatus($status, $limit, $offset = 0)
     {
-        return $this->model->getByStatus($status);
+        return $this->model->getByStatus($status, $limit, $offset);
+    }
+
+    public function countByStatus($status)
+    {
+        return $this->model->countByStatus($status);
     }
 
     public function countNew()

@@ -22,7 +22,8 @@ $canReview = is_logged_in() && !is_admin() && $reviewCtrl->canReview(get_user_id
 // "Let's collab" form: what the visitor typed last time, and which field needs fixing.
 $collabOld = $_SESSION['collab_old'] ?? [];
 $collabError = $_SESSION['collab_error'] ?? null;
-unset($_SESSION['collab_old'], $_SESSION['collab_error']);
+$collabSent = $_SESSION['collab_sent_ok'] ?? null;
+unset($_SESSION['collab_old'], $_SESSION['collab_error'], $_SESSION['collab_sent_ok']);
 
 // Real Casely collabs, sold in this shop.
 $collabs = [

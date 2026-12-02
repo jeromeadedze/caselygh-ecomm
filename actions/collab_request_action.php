@@ -12,7 +12,7 @@ $back = '../views/community.php#lets-collab';
 
 // Bots fill in every field, including this hidden one. Pretend it worked.
 if (trim((string) ($_POST['website'] ?? '')) !== '') {
-    $_SESSION['success'] = "Thanks, we got your collab idea. We'll get back to you soon.";
+    $_SESSION['collab_sent_ok'] = trim((string) ($_POST['contact'] ?? ''));
     redirect($back);
 }
 
@@ -31,7 +31,8 @@ if ($result['success']) {
     $recent[] = time();
     $_SESSION['collab_sent'] = array_values($recent);
     unset($_SESSION['collab_old']);
-    $_SESSION['success'] = "Thanks, we got your collab idea. The Casely team will reply on the contact you gave us.";
+    // The form is swapped for a thank-you message (views/layout/collab_form.php).
+    $_SESSION['collab_sent_ok'] = trim((string) $input['contact']);
 } else {
     // Keep what they typed so they only fix the one field.
     $_SESSION['collab_old'] = array_map(fn($v) => mb_substr(trim((string) $v), 0, 1000), $input);

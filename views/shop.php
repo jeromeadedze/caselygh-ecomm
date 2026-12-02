@@ -59,7 +59,7 @@ function shop_url($ROOT_DIR, array $filters, array $change)
     <h1 class="display-lg">Shop <span class="script">all cases</span></h1>
     <?php if ($chosenModel): ?>
         <div class="phone-fit" role="status">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
             <p><?php if ($totalProducts === 1): ?>This case fits<?php elseif ($totalProducts > 1): ?>All <?php echo $totalProducts; ?> cases here fit<?php else: ?>No cases match these filters for<?php endif; ?> your <strong><?php echo e($chosenModel['model_name']); ?></strong>.
             <a href="#shop-model" class="text-link">Change phone</a> · <a href="<?php echo e(shop_url($ROOT_DIR, $filters, ['model' => 'all', 'page' => ''])); ?>" class="text-link">Show all phones</a></p>
         </div>
@@ -132,7 +132,11 @@ function shop_url($ROOT_DIR, array $filters, array $change)
     <?php else: ?>
         <div class="empty-state">
             <p class="script script-lg">Nothing here yet</p>
-            <p class="muted">No cases match those filters. Try another phone or collection, or design your own.</p>
+            <?php if ($chosenModel): ?>
+                <p class="muted">Try another collection or search, or design your own.</p>
+            <?php else: ?>
+                <p class="muted">No cases match those filters. Try another phone or collection, or design your own.</p>
+            <?php endif; ?>
             <a href="<?php echo $ROOT_DIR; ?>/views/design.php" class="btn btn-primary">Design a custom case</a>
         </div>
     <?php endif; ?>
