@@ -153,7 +153,7 @@ define('MAX_STUDIO_PHOTOS', 36);
         <p class="studio-hint" id="drag-hint" hidden>Drag the photo on the case to move it.</p>
         <button type="button" class="btn btn-outline btn-sm studio-add-text" id="add-text-btn">
             <svg class="icon-bold" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Add text
+            <span><span class="add-text-verb">Add </span>text</span>
         </button>
     </div>
 
@@ -449,6 +449,17 @@ define('MAX_STUDIO_PHOTOS', 36);
         <a href="<?php echo $ROOT_DIR; ?>/views/design.php" class="btn btn-danger" id="new-design-go">Start new design</a>
         <button type="button" class="btn btn-outline" id="new-design-keep">Keep editing</button>
     </div>
+</dialog>
+
+<!-- Phones: the studio works here, but a bigger screen is easier. Shown once, then remembered. -->
+<dialog class="signin-dialog" id="big-screen-note" aria-labelledby="big-screen-title">
+    <h2 class="section-title-sm" id="big-screen-title" tabindex="-1" autofocus>Designing is easier on a bigger screen</h2>
+    <p class="muted">For the best experience, open the studio on a tablet or laptop. You can still design your case on this phone.</p>
+    <div class="button-row">
+        <button type="button" class="btn btn-primary" data-big-screen-ok>Continue on this phone</button>
+        <button type="button" class="btn btn-outline" data-big-screen-copy>Send link to a laptop or tablet</button>
+    </div>
+    <p class="field-note" role="status" data-big-screen-status></p>
 </dialog>
 
 <script src="<?php echo $ROOT_DIR; ?>/js/case-mockup.js?v=<?php echo filemtime(__DIR__ . '/../js/case-mockup.js'); ?>"></script>

@@ -918,10 +918,13 @@ select.input {
 }
 .tb-rotate::before { content: ""; position: absolute; inset: -6px; }
 .tb-rotate::after { content: ""; position: absolute; top: 100%; left: 50%; width: 1.5px; height: 12px; translate: -50% 2px; background: var(--primary); }
-.case-text.layout-vertical { left: 50%; top: 62%; transform: translate(-50%, -50%) rotate(90deg); font-size: 9rem; line-height: .8; }
-.case-text.layout-centre { left: 50%; top: 55%; transform: translate(-50%, -50%); font-size: 3.2rem; line-height: 1; }
-.case-text.layout-bottom { left: 50%; bottom: 8%; transform: translateX(-50%); font-size: 2.6rem; line-height: 1; }
-.case-text.layout-corner { right: 8%; bottom: 5%; font-size: 1.6rem; line-height: 1; }
+.case-text.layout-vertical { left: 50%; top: 62%; transform: translate(-50%, -50%) rotate(90deg); font-size: 9rem; font-size: 50.35cqw; line-height: .8; }
+.case-text.layout-centre { left: 50%; top: 55%; transform: translate(-50%, -50%); font-size: 3.2rem; font-size: 17.9cqw; line-height: 1; }
+.case-text.layout-bottom { left: 50%; bottom: 8%; transform: translateX(-50%); font-size: 2.6rem; font-size: 14.55cqw; line-height: 1; }
+.case-text.layout-corner { right: 8%; bottom: 5%; font-size: 1.6rem; font-size: 8.95cqw; line-height: 1; }
+/* Text sizes follow the case's width (the rem values are the full-size case), so a smaller
+   case on a phone shows, and prints, the same proportions. */
+.case-preview { container-type: inline-size; }
 .case-camera-svg { position: absolute; inset: 0; pointer-events: none; }
 .case-camera-svg svg { display: block; width: 100%; height: 100%; }
 .case-grid {
@@ -1151,18 +1154,76 @@ select.input {
 .field-row { display: flex; justify-content: space-between; gap: 1rem; }
 .field-row output { font-weight: 400; font-variant-numeric: tabular-nums; }
 
-/* Phones: the Add bar is pinned to the bottom, so errors sit just above it. */
+/* Phones and tablets: one screen, like a design app. The case on top with its tools beside it,
+   the current step's options under it (the only part that scrolls), then the step tabs and
+   the red Add bar at the bottom, where thumbs are. */
 @media (max-width: 1023px) {
-  /* The case stays pinned in the top half while the steps scroll underneath, so every change shows. */
-  .studio-canvas { position: sticky; top: 0; z-index: 5; padding-block: .75rem; background: var(--muted); box-shadow: 0 1px 0 var(--border); }
-  .studio-stage { margin-top: .75rem; }
-  .case-preview { width: min(300px, 70vw, calc((50dvh - 7.5rem) * 9 / 19)); min-width: 110px; }
-  .studio-add-text { margin-top: .5rem; }
-  .step-tabs { margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; } /* use the panel's side padding so all six fit */
-  .step-tab { min-width: 2.75rem; padding-inline: .375rem; }
-  .case-empty { padding: .5rem; }
-  .case-empty-card { padding: .625rem .75rem; }
-  .studio-error { position: fixed; left: .75rem; right: .75rem; bottom: 5.75rem; z-index: 11; background: color-mix(in oklab, var(--destructive) 12%, white); border: 1px solid color-mix(in oklab, var(--destructive) 30%, white); }
+  .studio {
+    height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 38%) auto auto;
+    grid-template-areas: "stage" "status" "options" "tabs" "bar";
+  }
+  .studio-panel, .studio-steps { display: contents; }
+
+  /* The case: sized to whatever room is left, tools in two slim columns beside it. */
+  .studio-canvas { grid-area: stage; position: relative; min-height: 0; padding: 1.75rem 5rem .5rem; container-type: size; } /* room above for the rotate handle */
+  .studio-stage { margin-top: 0; min-height: 0; }
+  .case-preview { width: min(300px, calc(100cqh * 9 / 19), calc(100cqw - 1rem)); min-width: 72px; border-width: 5px; border-radius: 2rem; }
+  .studio-hint { display: none !important; } /* the handles round the photo already say it moves; the case needs the room */
+  /* "+ Text" joins the left column of tools, so the case keeps all the height. */
+  .studio-add-text { position: absolute; left: .75rem; top: calc(1.75rem + 2 * (40px + .5rem) - 1rem); z-index: 6; margin: 0; min-height: 40px; padding-inline: .5rem .625rem; }
+  .add-text-verb { display: none; }
+  .studio-add-text span { text-transform: capitalize; }
+  .studio-topbar { position: absolute; inset: .75rem .75rem auto; width: auto; z-index: 6; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .studio-topbar > * { pointer-events: auto; }
+  .studio-badge { display: none; }
+  .studio-topbar-actions { flex-direction: column; gap: .5rem; }
+  .studio-topbar .round-btn { width: 40px; height: 40px; }
+  .designs-open {
+    grid-area: stage; align-self: start; justify-self: start; position: relative; z-index: 6;
+    justify-content: center; width: 40px; height: 40px; min-height: 40px; margin: calc(.75rem + 40px + .5rem) 0 0 .75rem; padding: 0; border-radius: .5rem;
+  }
+  .designs-open-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .designs-open-chevron { display: none; }
+  .designs-open-count { position: absolute; top: -.375rem; right: -.375rem; background: var(--primary-strong); color: var(--primary-foreground); }
+
+  /* The options for the current step: a card that scrolls on its own. */
+  .steps-list {
+    grid-area: options; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: 1rem 1rem .75rem; background: var(--card); border-radius: .75rem .75rem 0 0; box-shadow: 0 -1px 0 var(--border);
+  }
+  .step-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* the tab already says it */
+  .step-body { padding-bottom: .5rem; }
+  /* Photo step: your photos and their controls come first; the notes after. */
+  .step[data-step="2"] .step-body { display: flex; flex-direction: column; }
+  .step[data-step="2"] .step-body > :is(.field-note, .studio-disclaimer) { order: 1; }
+  .step[data-step="2"] .photo-tray, .step[data-step="2"] .photo-controls { margin-bottom: 1rem; }
+  .step-nav { display: none; } /* the tabs sit right under the options, so the arrows only took room */
+  .draft-status-row { grid-area: status; padding: .25rem 1rem; }
+  .studio-error {
+    grid-area: options; align-self: start; position: relative; z-index: 7; margin: .5rem .75rem 0;
+    border: 1px solid color-mix(in oklab, var(--destructive) 30%, white);
+  }
+
+  /* Step tabs: a bottom bar, all six visible. */
+  .step-tabs { grid-area: tabs; margin: 0; padding: .25rem .5rem; background: var(--card); border-top: 1px solid var(--border); border-bottom: 0; gap: .125rem; }
+  .step-tab { min-width: 2.75rem; padding: .25rem .375rem; gap: .125rem; }
+  .step-tab-num { width: 1.375rem; height: 1.375rem; }
+
+  /* Red bar: one line for the phone (tap it to change), one for the price, then Save and Add. */
+  .studio-summary { grid-area: bar; position: static; border-radius: 0; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px)); }
+  .studio-summary-text > p:nth-child(2) { display: none; } /* case type lives in the Case tab */
+  .studio-summary-model .summary-change-value { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .summary-change { align-items: center; gap: .375rem; }
+  .summary-change-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .summary-change::after {
+    content: ""; flex: none; width: .4em; height: .4em; margin-top: -.2em;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg;
+  }
+  .case-empty { padding: .375rem; }
+  .case-empty-card { padding: .5rem .625rem; }
+  .case-empty-title { font-size: .875rem; }
 }
 /* Desktop: the studio fills the window and never scrolls as a page.
    The case and the Add bar stay put; only the list of steps scrolls,

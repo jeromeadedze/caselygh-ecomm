@@ -153,19 +153,6 @@
     n = Math.max(0, Math.min(STEP_COUNT - 1, n));
     if (lockedReason(n)) n = state.step;
     openStep(n);
-    revealSteps();
-  }
-
-  // Phones: the case is pinned at the top, so after a jump bring the tab row
-  // up to just under it, so the new step's options are what you see.
-  const canvas = $('.studio-canvas');
-  function revealSteps() {
-    if (window.matchMedia('(min-width: 1024px)').matches) return;
-    const under = canvas.getBoundingClientRect().bottom;
-    const top = tabRow.getBoundingClientRect().top;
-    if (top < under || top > window.innerHeight * 0.6) {
-      window.scrollTo({ top: window.scrollY + top - under - 8, behavior: 'instant' });
-    }
   }
 
   // Fade the edge of the tab row when more tabs sit past it.
@@ -191,8 +178,7 @@
   $$('[data-goto-step]').forEach((b) =>
     b.addEventListener('click', () => {
       openStep(parseInt(b.dataset.gotoStep, 10));
-      revealSteps();
-      if (b.dataset.gotoStep === '0' && window.matchMedia('(min-width: 1024px)').matches) $('#model-search').focus();
+        if (b.dataset.gotoStep === '0' && window.matchMedia('(min-width: 1024px)').matches) $('#model-search').focus();
     })
   );
 
@@ -1438,4 +1424,28 @@
       showError('Some photos in this draft could not be loaded. Add them again, then save.');
     }
   })();
+
+  // ---------- phones: suggest a bigger screen ----------
+  // Shown once on narrow screens (not tablets); the studio still works if they carry on.
+  const bigNote = $('#big-screen-note');
+  let bigNoteSeen = false;
+  try { bigNoteSeen = localStorage.getItem('casely-big-screen-note') === '1'; } catch (_) { /* show it */ }
+  if (bigNote && !bigNoteSeen && window.matchMedia('(max-width: 767px)').matches) {
+    const remember = () => { try { localStorage.setItem('casely-big-screen-note', '1'); } catch (_) { /* fine */ } };
+    bigNote.addEventListener('close', remember);
+    $('[data-big-screen-ok]', bigNote).addEventListener('click', () => bigNote.close());
+    $('[data-big-screen-copy]', bigNote).addEventListener('click', async () => {
+      const status = $('[data-big-screen-status]', bigNote);
+      const link = location.origin + location.pathname;
+      try {
+        if (navigator.share) { await navigator.share({ title: 'Casely studio', url: link }); status.textContent = ''; return; }
+        await navigator.clipboard.writeText(link);
+        status.textContent = 'Link copied. Open it on your tablet or laptop.';
+      } catch (err) {
+        if (err && err.name === 'AbortError') return; // they closed the share sheet
+        status.textContent = 'Copy this link: ' + link;
+      }
+    });
+    bigNote.showModal();
+  }
 })();
