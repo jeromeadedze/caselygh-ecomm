@@ -28,7 +28,7 @@ class OrderController
      * Validate delivery details and create a pending order from the cart.
      * Returns ['success' => bool, 'order_id' => int, 'error' => string]
      */
-    public function createFromCart($customerId, array $delivery, array $cartItems)
+    public function createFromCart($customerId, array $delivery, array $cartItems, array $quote)
     {
         if (!$cartItems) {
             return ['success' => false, 'error' => 'Your cart is empty. Add a case to check out.'];
@@ -42,7 +42,7 @@ class OrderController
             return ['success' => false, 'error' => 'Enter a valid phone number for delivery.'];
         }
 
-        $orderId = $this->orderModel->createOrder($customerId, array_map('trim', $delivery), $cartItems, DELIVERY_FEE);
+        $orderId = $this->orderModel->createOrder($customerId, array_map('trim', $delivery), $cartItems, $quote);
         return $orderId ? ['success' => true, 'order_id' => $orderId] : ['success' => false, 'error' => 'We could not create your order. Try again.'];
     }
 
@@ -125,6 +125,41 @@ class OrderController
     public function getSalesSummary()
     {
         return $this->orderModel->getSalesSummary();
+    }
+
+    const REVENUE_RANGES = [
+        'today' => 'Today', 'yesterday' => 'Yesterday', 'this_month' => 'This month',
+        'last_month' => 'Last month', 'this_year' => 'This year', 'last_year' => 'Last year',
+    ];
+
+    // Revenue for a named range or a custom from/to (Y-m-d). Bad custom dates fall back to today.
+    public function getRevenueForRange($range, $from = '', $to = '')
+    {
+        $today = new DateTime('today');
+        $valid = fn($d) => ($x = DateTime::createFromFormat('!Y-m-d', (string) $d)) && $x->format('Y-m-d') === $d ? $x : null;
+        switch ($range) {
+            case 'yesterday':  $start = (clone $today)->modify('-1 day'); $end = clone $start; break;
+            case 'this_month': $start = new DateTime('first day of this month'); $end = $today; break;
+            case 'last_month': $start = new DateTime('first day of last month'); $end = new DateTime('last day of last month'); break;
+            case 'this_year':  $start = new DateTime(date('Y') . '-01-01'); $end = $today; break;
+            case 'last_year':  $y = date('Y') - 1; $start = new DateTime("$y-01-01"); $end = new DateTime("$y-12-31"); break;
+            case 'custom':
+                $start = $valid($from); $end = $valid($to);
+                if ($start && $end) {
+                    if ($start > $end) [$start, $end] = [$end, $start];
+                    break;
+                }
+                // fall through
+            default: $range = 'today'; $start = $today; $end = $today;
+        }
+        $row = $this->orderModel->getRevenueBetween($start->format('Y-m-d'), $end->format('Y-m-d'));
+        return [
+            'range' => $range,
+            'from' => $start->format('Y-m-d'),
+            'to' => $end->format('Y-m-d'),
+            'revenue' => (float) $row['revenue'],
+            'orders' => (int) $row['orders'],
+        ];
     }
 
     public function getBestSellers($limit = 5)

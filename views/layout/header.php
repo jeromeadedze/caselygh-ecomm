@@ -9,6 +9,10 @@ require_once __DIR__ . '/../../controllers/CartController.php';
 $ROOT_DIR = root_dir();
 $cartCtrl = new CartController();
 $cartCount = $cartCtrl->getCartCount(get_cart_key());
+if (!isset($admin_page)) {
+    require_once __DIR__ . '/../../controllers/VisitController.php';
+    (new VisitController())->recordVisit();
+}
 
 $page_title = isset($page_title) ? $page_title . ' — Casely' : 'Casely — Custom phone cases in Ghana';
 $page_description = $page_description ?? 'Design your own phone case or shop ready-made Casely cases. Pay with MoMo or card.';
@@ -40,7 +44,7 @@ $navLinks = [
     <link rel="apple-touch-icon" href="<?php echo $ROOT_DIR; ?>/images/site/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;700&family=Great+Vibes&family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;0,900;1,800&family=Caveat:wght@600;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Great+Vibes&family=Pacifico&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo $ROOT_DIR; ?>/css/style.css?v=<?php echo filemtime(__DIR__ . '/../../css/style.css'); ?>">
     <script>
     // Only the case you opened travels between the shop and its page.

@@ -67,6 +67,24 @@ class ProductController
         return $this->productModel->getProducts($filters);
     }
 
+    public function getShopOrder()
+    {
+        return $this->productModel->getShopOrder();
+    }
+
+    // $ids: product ids in the new order. Only shown cases are kept, each once.
+    public function saveShopOrder(array $ids)
+    {
+        $shown = array_column($this->productModel->getShopOrder(), 'product_id');
+        $ids = array_values(array_unique(array_intersect(array_map('intval', $ids), array_map('intval', $shown))));
+        if (!$ids) {
+            return ['success' => false, 'error' => 'Nothing to save. Try again.'];
+        }
+        return $this->productModel->saveShopOrder($ids)
+            ? ['success' => true]
+            : ['success' => false, 'error' => 'Unable to save the shop order. Try again.'];
+    }
+
     public function countProducts(array $filters = [])
     {
         return $this->productModel->countProducts($filters);

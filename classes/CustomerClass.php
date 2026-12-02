@@ -49,4 +49,73 @@ class CustomerClass extends Database
         $row = $this->fetchOne("SELECT COUNT(*) AS n FROM finals_customer WHERE user_role = 2");
         return (int) $row['n'];
     }
+
+    // ---------- Customer analytics (admin) ----------
+    // Paid orders only: not awaiting payment and not cancelled, the same rule as the dashboard revenue.
+    private const PAID_ORDERS = "SELECT customer_id, COUNT(*) AS orders, SUM(total) AS spent, MAX(order_date) AS last_order
+                                 FROM finals_orders WHERE order_status NOT IN ('pending_payment', 'cancelled')
+                                 GROUP BY customer_id";
+
+    public function getCustomerSummary()
+    {
+        $sql = "SELECT COUNT(*) AS total,
+                       COALESCE(SUM(c.created_at >= NOW() - INTERVAL 30 DAY), 0) AS new_30,
+                       COALESCE(SUM(s.orders > 0), 0) AS buyers,
+                       COALESCE(SUM(s.orders > 1), 0) AS repeaters,
+                       COALESCE(SUM(s.spent), 0) AS spent
+                FROM finals_customer c
+                LEFT JOIN (" . self::PAID_ORDERS . ") s ON s.customer_id = c.customer_id
+                WHERE c.user_role = 2";
+        return $this->fetchOne($sql);
+    }
+
+    // Sign-ups per month since $since (a 'Y-m-01' date).
+    public function getSignupsByMonth($since)
+    {
+        $sql = "SELECT DATE_FORMAT(created_at, '%Y-%m') AS ym, COUNT(*) AS n
+                FROM finals_customer WHERE user_role = 2 AND created_at >= ?
+                GROUP BY ym ORDER BY ym";
+        return $this->fetchAll($sql, [$since]);
+    }
+
+    public function getTopCities($limit = 5)
+    {
+        $sql = "SELECT MIN(TRIM(customer_city)) AS city, COUNT(*) AS n
+                FROM finals_customer WHERE user_role = 2
+                GROUP BY LOWER(TRIM(customer_city)) ORDER BY n DESC, city LIMIT " . (int) $limit;
+        return $this->fetchAll($sql);
+    }
+
+    // Customers with their paid orders, total spent and last order. $sort: 'spent' or 'newest'.
+    public function getCustomersWithStats($search, $sort, $limit, $offset)
+    {
+        [$where, $params] = $this->customerSearch($search);
+        $order = $sort === 'newest' ? 'c.created_at DESC' : 'spent DESC, orders DESC, c.created_at DESC';
+        $sql = "SELECT c.customer_id, c.customer_name, c.customer_email, c.customer_contact, c.customer_city, c.created_at,
+                       COALESCE(s.orders, 0) AS orders, COALESCE(s.spent, 0) AS spent, s.last_order
+                FROM finals_customer c
+                LEFT JOIN (" . self::PAID_ORDERS . ") s ON s.customer_id = c.customer_id
+                WHERE $where
+                ORDER BY $order LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+        return $this->fetchAll($sql, $params);
+    }
+
+    public function countCustomersMatching($search)
+    {
+        [$where, $params] = $this->customerSearch($search);
+        $row = $this->fetchOne("SELECT COUNT(*) AS n FROM finals_customer c WHERE $where", $params);
+        return (int) $row['n'];
+    }
+
+    private function customerSearch($search)
+    {
+        $where = 'c.user_role = 2';
+        $params = [];
+        if ($search !== '') {
+            $where .= ' AND (c.customer_name LIKE ? OR c.customer_email LIKE ? OR c.customer_contact LIKE ? OR c.customer_city LIKE ?)';
+            $like = '%' . addcslashes($search, '%_\\') . '%';
+            $params = [$like, $like, $like, $like];
+        }
+        return [$where, $params];
+    }
 }

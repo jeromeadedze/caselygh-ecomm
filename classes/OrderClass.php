@@ -12,24 +12,30 @@ class OrderClass extends Database
      * Create an order and its items in one transaction, so a failure
      * never leaves half an order behind. Returns the new order_id.
      */
-    public function createOrder($customerId, array $delivery, array $items, $deliveryFee)
+    // $quote: zone, fee, weekend, note, eta_from, eta_to (from DeliveryController::quote).
+    public function createOrder($customerId, array $delivery, array $items, array $quote)
     {
         $subtotal = 0.0;
         foreach ($items as $item) {
             $subtotal += (float) $item['unit_price'] * (int) $item['qty'];
         }
-        $total = $subtotal + $deliveryFee;
+        $deliveryFee = (float) $quote['fee'];
+        // A discount comes off the cases only, never below zero.
+        $discount = min($subtotal, max(0, (float) ($quote['discount'] ?? 0)));
+        $total = $subtotal - $discount + $deliveryFee;
 
         try {
             $this->beginTransaction();
 
             $invoice = $this->newInvoiceNo();
             $sql = "INSERT INTO finals_orders (customer_id, invoice_no, tracking_token, order_status, delivery_name, delivery_phone,
-                                        delivery_address, delivery_city, subtotal, delivery_fee, total)
-                    VALUES (?, ?, ?, 'pending_payment', ?, ?, ?, ?, ?, ?, ?)";
+                                        delivery_address, delivery_city, delivery_zone, weekend_delivery, delivery_note, eta_from, eta_to,
+                                        subtotal, discount_code, discount, delivery_fee, total)
+                    VALUES (?, ?, ?, 'pending_payment', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             $this->execute($sql, [
                 $customerId, $invoice, self::newTrackingToken(), $delivery['name'], $delivery['phone'],
-                $delivery['address'], $delivery['city'], $subtotal, $deliveryFee, $total,
+                $delivery['address'], $delivery['city'], $quote['zone'], $quote['weekend'], $quote['note'],
+                $quote['eta_from'], $quote['eta_to'], $subtotal, $discount ? $quote['discount_code'] : null, $discount, $deliveryFee, $total,
             ]);
             $orderId = (int) $this->getLastInsertId();
 
@@ -195,6 +201,18 @@ class OrderClass extends Database
                         "INSERT INTO finals_order_status_history (order_id, status) SELECT order_id, 'paid' FROM finals_payments WHERE reference = ?",
                         [$reference]
                     );
+                    // A discount code counts as used once its order is paid. Never let this block a payment.
+                    try {
+                        $this->execute(
+                            "UPDATE finals_discount_codes d
+                             JOIN finals_orders o ON o.discount_code = d.code
+                             JOIN finals_payments p ON p.order_id = o.order_id
+                             SET d.used_count = d.used_count + 1 WHERE p.reference = ?",
+                            [$reference]
+                        );
+                    } catch (Exception $e) {
+                        error_log("Discount use count failed: " . $e->getMessage());
+                    }
                 }
             }
             $this->commit();
@@ -221,6 +239,16 @@ class OrderClass extends Database
                   SUM(order_status IN ('paid','printing')) AS to_fulfil
                 FROM finals_orders";
         return $this->fetchOne($sql);
+    }
+
+    // Paid revenue between two dates, both days included.
+    public function getRevenueBetween($from, $to)
+    {
+        $sql = "SELECT COALESCE(SUM(total), 0) AS revenue, COUNT(*) AS orders
+                FROM finals_orders
+                WHERE order_status NOT IN ('pending_payment','cancelled')
+                  AND order_date >= ? AND order_date < DATE_ADD(?, INTERVAL 1 DAY)";
+        return $this->fetchOne($sql, [$from, $to]);
     }
 
     public function getBestSellers($limit = 5)

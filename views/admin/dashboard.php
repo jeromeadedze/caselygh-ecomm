@@ -9,6 +9,7 @@ require_once __DIR__ . '/../layout/header.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
 require_once __DIR__ . '/../../controllers/ProductController.php';
 require_once __DIR__ . '/../../controllers/CustomerController.php';
+require_once __DIR__ . '/../../controllers/VisitController.php';
 
 $orderCtrl = new OrderController();
 $summary = $orderCtrl->getSalesSummary();
@@ -18,6 +19,12 @@ $productCtrl = new ProductController();
 $lowStock = $productCtrl->getLowStockVariants(ProductController::LOW_STOCK);
 $lowStockTotal = $productCtrl->countLowStockVariants(ProductController::LOW_STOCK);
 $customers = (new CustomerController())->countCustomers();
+$rev = $orderCtrl->getRevenueForRange($_GET['range'] ?? 'today', $_GET['from'] ?? '', $_GET['to'] ?? '');
+$fmtDay = fn($d) => date('j M Y', strtotime($d));
+$visits = (new VisitController())->getVisits($rev['from'], $rev['to']);
+$showDays = count($visits['days']) > 1 && count($visits['days']) <= 62;
+$maxDay = max(1, max($visits['days'] ?: [0]));
+$revPeriod = $rev['from'] === $rev['to'] ? $fmtDay($rev['from']) : $fmtDay($rev['from']) . ' – ' . $fmtDay($rev['to']);
 ?>
 
 <div class="container page">
@@ -29,8 +36,45 @@ $customers = (new CustomerController())->countCustomers();
         <div class="stat"><p class="stat-label">Total revenue</p><p class="stat-value"><?php echo ghs($summary['revenue']); ?></p></div>
         <a href="orders.php?status=paid" class="stat stat-link"><span class="stat-label">Orders to fulfil</span><span class="stat-value"><?php echo (int) $summary['to_fulfil']; ?></span><span class="stat-action">View orders &rarr;</span></a>
         <a href="designs.php" class="stat stat-link"><span class="stat-label">Designs to review</span><span class="stat-value"><?php echo $pendingDesigns; ?></span><span class="stat-action">Review designs &rarr;</span></a>
-        <div class="stat"><p class="stat-label">Customers</p><p class="stat-value"><?php echo $customers; ?></p></div>
+        <a href="customers.php" class="stat stat-link"><span class="stat-label">Customers</span><span class="stat-value"><?php echo $customers; ?></span><span class="stat-action">See customer analytics &rarr;</span></a>
     </div>
+
+    <section class="section" id="revenue">
+        <h2 class="section-title">Sales and visits</h2>
+        <nav class="chip-row" aria-label="Period">
+            <?php foreach (OrderController::REVENUE_RANGES as $key => $label): ?>
+                <a href="dashboard.php?range=<?php echo $key; ?>#revenue" class="chip <?php echo $rev['range'] === $key ? 'is-on' : ''; ?>" <?php echo $rev['range'] === $key ? 'aria-current="page"' : ''; ?>><?php echo $label; ?></a>
+            <?php endforeach; ?>
+        </nav>
+        <form method="GET" action="dashboard.php#revenue" class="revenue-custom">
+            <input type="hidden" name="range" value="custom">
+            <label>From <input type="date" name="from" class="input" required value="<?php echo $rev['range'] === 'custom' ? e($rev['from']) : ''; ?>" max="<?php echo date('Y-m-d'); ?>"></label>
+            <label>To <input type="date" name="to" class="input" required value="<?php echo $rev['range'] === 'custom' ? e($rev['to']) : ''; ?>" max="<?php echo date('Y-m-d'); ?>"></label>
+            <button type="submit" class="btn <?php echo $rev['range'] === 'custom' ? 'btn-dark' : 'btn-outline'; ?> btn-sm">Show range</button>
+        </form>
+        <div class="stat-grid">
+            <div class="stat"><p class="stat-label">Revenue · <?php echo $revPeriod; ?></p><p class="stat-value"><?php echo ghs($rev['revenue']); ?></p></div>
+            <div class="stat"><p class="stat-label">Paid orders</p><p class="stat-value"><?php echo number_format($rev['orders']); ?></p></div>
+            <div class="stat"><p class="stat-label">Average order</p><p class="stat-value"><?php echo ghs($rev['orders'] ? $rev['revenue'] / $rev['orders'] : 0); ?></p></div>
+            <div class="stat"><p class="stat-label">Visitors</p><p class="stat-value"><?php echo number_format($visits['visitors']); ?></p><?php if ($visits['visitors']): ?><p class="muted small"><?php echo round($rev['orders'] / $visits['visitors'] * 100, 1); ?>% of visitors placed a paid order</p><?php endif; ?></div>
+            <div class="stat"><p class="stat-label">Pages viewed</p><p class="stat-value"><?php echo number_format($visits['views']); ?></p></div>
+        </div>
+        <?php if (!$visits['ready']): ?>
+            <p class="muted small visits-note">Visit counting is not switched on yet. Run the site visits database update to start counting.</p>
+        <?php elseif ($showDays): ?>
+            <h3 class="section-title-sm visits-title">Visitors per day</h3>
+            <ol class="bar-chart bar-chart-dense" aria-label="Visitors per day">
+                <?php foreach ($visits['days'] as $day => $n): ?>
+                    <li title="<?php echo date('D j M', strtotime($day)) . ': ' . $n; ?>">
+                        <span class="bar-chart-value"><?php echo $n; ?></span>
+                        <span class="bar-chart-bar" style="--h: <?php echo round($n / $maxDay * 100); ?>%" aria-hidden="true"></span>
+                        <span class="bar-chart-label"><?php echo date('j', strtotime($day)); ?><span class="visually-hidden"> <?php echo date('M', strtotime($day)); ?>: <?php echo $n; ?> visitor<?php echo $n === 1 ? '' : 's'; ?></span></span>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        <?php endif; ?>
+        <p class="muted small visits-note">Visitors are counted once a day per phone or computer. Your own visits while logged in as admin are not counted.</p>
+    </section>
 
     <div class="section split-2">
         <section>

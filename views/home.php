@@ -9,6 +9,7 @@ $page_description = 'Design a phone case with your photos or name and see it liv
 $page_image = APP_URL . '/images/site/hero_case_ring.jpg';
 require_once __DIR__ . '/layout/header.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
+require_once __DIR__ . '/../controllers/DeliveryController.php';
 
 $productCtrl = new ProductController();
 $collections = $productCtrl->getCollections();
@@ -38,7 +39,7 @@ $benefits = [
 // Every answer comes from the shop's settings or its published policies.
 $faqs = [
     ['How much does a custom case cost?',
-     'A custom Standard case is ' . ghs(CUSTOM_CASE_PRICE) . ' and a Tough case is ' . ghs(price_for(CUSTOM_CASE_PRICE, 'Tough')) . '. Delivery is ' . ghs(DELIVERY_FEE) . ' and is shown at checkout before you pay.'],
+     'A custom Standard case is ' . ghs(CUSTOM_CASE_PRICE) . ' and a Tough case is ' . ghs(price_for(CUSTOM_CASE_PRICE, 'Tough')) . '. Delivery in Kumasi and Accra starts at ' . ghs((new DeliveryController())->cheapestFee()) . '. You see the price and arrival date at checkout before you pay.'],
     ['Which phones do you make cases for?',
      'Right now: ' . implode(', ', $modelNames) . '. Not on the list? Message us on WhatsApp at 0509868659 and ask.'],
     ['What can I put on my case?',

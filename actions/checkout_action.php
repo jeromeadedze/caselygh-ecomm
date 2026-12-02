@@ -4,6 +4,8 @@ require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/CartController.php";
 require_once __DIR__ . "/../controllers/OrderController.php";
 require_once __DIR__ . "/../controllers/PaymentController.php";
+require_once __DIR__ . "/../controllers/DeliveryController.php";
+require_once __DIR__ . "/../controllers/DiscountController.php";
 
 require_login();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -25,11 +27,24 @@ $delivery = [
     'city' => $_POST['delivery_city'] ?? '',
 ];
 
+$weekend = !empty($_POST['weekend_delivery']);
+$code = DiscountController::clean($_POST['discount_code'] ?? '');
+$quote = (new DeliveryController())->quote($_POST['delivery_option'] ?? 0, $weekend);
+if ($quote['success'] && $code !== '') {
+    $discount = (new DiscountController())->apply($code, array_sum(array_column($items, 'line_total')));
+    if ($discount['success']) {
+        $quote['quote'] += ['discount_code' => $discount['code'], 'discount' => $discount['discount']];
+    } else {
+        $quote = $discount;
+    }
+}
 $orderCtrl = new OrderController();
-$created = $orderCtrl->createFromCart(get_user_id(), $delivery, $items);
+$created = $quote['success']
+    ? $orderCtrl->createFromCart(get_user_id(), $delivery, $items, $quote['quote'])
+    : $quote;
 if (!$created['success']) {
     $_SESSION['error'] = $created['error'];
-    $_SESSION['checkout_old'] = $delivery;
+    $_SESSION['checkout_old'] = $delivery + ['option' => (int) ($_POST['delivery_option'] ?? 0), 'weekend' => $weekend, 'code' => $code];
     redirect('../views/checkout.php');
 }
 

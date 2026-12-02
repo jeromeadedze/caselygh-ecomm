@@ -160,7 +160,10 @@ $latestMax = ProductController::LATEST_DESIGNS;
         <?php endif; ?>
 
         <section id="all-cases">
-            <h2 class="section-title-sm">All cases</h2>
+            <div class="section-head">
+                <h2 class="section-title-sm">All cases</h2>
+                <a href="arrange.php" class="text-link small">Arrange shop order &rarr;</a>
+            </div>
             <p class="muted small latest-note"><strong>Latest designs on the home page: <?php echo $latestCount; ?> of <?php echo $latestMax; ?> chosen.</strong> The newest cases fill any empty places.</p>
             <?php
             $needRestock = array_filter($products, fn($p) => $p['sold_out'] > 0 || $p['low_stock'] > 0);

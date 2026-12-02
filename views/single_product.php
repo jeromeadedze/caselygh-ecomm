@@ -71,10 +71,10 @@ $caseDesign = casely_case_design($product['product_slug']);
 
         <div>
             <p class="eyebrow"><?php echo e($product['collection_name']); ?></p>
-            <h1 class="display-md"><?php echo e($product['product_title']); ?></h1>
+            <h1 class="display-md case-name"><?php echo e($product['product_title']); ?></h1>
             <p class="price-lg" data-price><?php echo ghs($startPrice); ?></p>
             <?php if ($product['product_desc']): ?>
-                <p class="muted"><?php echo nl2br(e($product['product_desc'])); ?></p>
+                <p class="muted case-desc"><?php echo nl2br(e($product['product_desc'])); ?></p>
             <?php endif; ?>
 
             <?php if (!$byBrand): ?>

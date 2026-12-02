@@ -84,4 +84,40 @@ class CustomerController
     {
         return $this->customerModel->countCustomers();
     }
+
+    // ---------- Customer analytics (admin) ----------
+    public function getCustomerSummary()
+    {
+        return $this->customerModel->getCustomerSummary();
+    }
+
+    // The last $months months, oldest first, including months with no sign-ups.
+    public function getSignupsByMonth($months = 6)
+    {
+        $start = new DateTime('first day of this month');
+        $start->modify('-' . ($months - 1) . ' months');
+        $counts = array_column($this->customerModel->getSignupsByMonth($start->format('Y-m-01')), 'n', 'ym');
+        $out = [];
+        for ($i = 0; $i < $months; $i++) {
+            $key = $start->format('Y-m');
+            $out[] = ['label' => $start->format('M'), 'year' => $start->format('Y'), 'n' => (int) ($counts[$key] ?? 0)];
+            $start->modify('+1 month');
+        }
+        return $out;
+    }
+
+    public function getTopCities($limit = 5)
+    {
+        return $this->customerModel->getTopCities($limit);
+    }
+
+    public function getCustomersWithStats($search, $sort, $limit, $offset)
+    {
+        return $this->customerModel->getCustomersWithStats(trim($search), $sort === 'newest' ? 'newest' : 'spent', $limit, $offset);
+    }
+
+    public function countCustomersMatching($search)
+    {
+        return $this->customerModel->countCustomersMatching(trim($search));
+    }
 }

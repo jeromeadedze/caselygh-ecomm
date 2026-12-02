@@ -51,6 +51,7 @@ if ($order) {
         <p class="muted">Order <strong><?php echo e($order['invoice_no']); ?></strong></p>
         <h1 class="display-md"><?php echo e($headline); ?></h1>
         <p class="muted"><?php echo e($message); ?></p>
+        <?php include __DIR__ . '/layout/order_eta.php'; ?>
 
         <?php if ($hasCustom && in_array($status, ['pending_payment', 'paid'], true)): ?>
             <p class="notice">Our team checks every custom design before printing. If anything needs changing, we'll contact you.</p>

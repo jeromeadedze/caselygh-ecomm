@@ -7,6 +7,7 @@ $page_title = 'Orders';
 $admin_page = 'orders';
 require_once __DIR__ . '/../layout/header.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
+require_once __DIR__ . '/../../controllers/DeliveryController.php';
 
 $orderCtrl = new OrderController();
 $status = $_GET['status'] ?? '';
@@ -46,6 +47,7 @@ $orders = $orderCtrl->getAllOrders($status ?: null, $perPage, ($page - 1) * $per
                         <td>
                             <?php echo e($o['customer_name']); ?><br>
                             <span class="muted small"><?php echo e($o['delivery_phone']); ?> · <?php echo e($o['delivery_address']); ?>, <?php echo e($o['delivery_city']); ?></span>
+                            <?php if ($o['delivery_zone']): ?><br><span class="small"><?php echo e($o['delivery_zone']); ?><?php if ($o['weekend_delivery']): ?> · <strong>Weekend</strong><?php endif; ?><?php if ($o['eta_from'] && !in_array($o['order_status'], ['delivered', 'cancelled'], true)): ?> · due <?php echo DeliveryController::formatWindow($o['eta_from'], $o['eta_to']); ?><?php endif; ?></span><?php endif; ?>
                         </td>
                         <td>
                             <details class="order-details">
@@ -62,7 +64,7 @@ $orders = $orderCtrl->getAllOrders($status ?: null, $perPage, ($page - 1) * $per
                                 </ul>
                             </details>
                         </td>
-                        <td><?php echo ghs($o['total']); ?></td>
+                        <td class="nowrap"><?php echo ghs($o['total']); ?><?php if ((float) $o['discount'] > 0): ?><br><span class="muted small"><?php echo e($o['discount_code']); ?> &minus;<?php echo ghs($o['discount']); ?></span><?php endif; ?></td>
                         <td>
                             <?php
                             $statusAction = $ROOT_DIR . '/actions/update_order_status_action.php';

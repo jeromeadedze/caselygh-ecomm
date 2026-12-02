@@ -37,11 +37,14 @@ function save_uploaded_image($file, $targetDir, array $allowed = ['image/jpeg', 
     }
 
     if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true)) {
+        // Almost always folder permissions on the server: the web server can't write to uploads/.
+        error_log('Casely upload: cannot create folder ' . $targetDir);
         return ['success' => false, 'error' => 'Unable to save your photo. Try again in a moment.'];
     }
 
     $filename = date('Ymd') . '-' . bin2hex(random_bytes(10)) . '.' . $extensions[$mime];
     if (!move_uploaded_file($file['tmp_name'], $targetDir . '/' . $filename)) {
+        error_log('Casely upload: cannot write to ' . $targetDir . ' (is it writable by the web server?)');
         return ['success' => false, 'error' => 'Unable to save your photo. Try again in a moment.'];
     }
     return ['success' => true, 'filename' => $filename];

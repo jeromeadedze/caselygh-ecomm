@@ -48,9 +48,11 @@ require_once __DIR__ . '/layout/header.php';
         <?php foreach ($items as $item): ?>
             <div class="summary-row light"><span><?php echo (int) $item['qty']; ?> × <?php echo e($item['item_name']); ?></span><span><?php echo ghs($item['unit_price'] * $item['qty']); ?></span></div>
         <?php endforeach; ?>
-        <div class="summary-row light"><span>Delivery</span><span><?php echo ghs($order['delivery_fee']); ?></span></div>
+        <?php if ((float) ($order['discount'] ?? 0) > 0): ?><div class="summary-row light"><span>Discount · <?php echo e($order['discount_code']); ?></span><span>&minus;<?php echo ghs($order['discount']); ?></span></div><?php endif; ?>
+        <div class="summary-row light"><span>Delivery<?php echo $order['delivery_zone'] ? ' · ' . e($order['delivery_zone']) . ($order['weekend_delivery'] ? ', weekend' : '') : ''; ?></span><span><?php echo ghs($order['delivery_fee']); ?></span></div>
         <div class="summary-row light summary-total"><span>Total</span><span><?php echo ghs($order['total']); ?></span></div>
         <p class="muted small">Delivering to <?php echo e($order['delivery_name']); ?>, <?php echo e($order['delivery_address']); ?>, <?php echo e($order['delivery_city']); ?></p>
+        <?php include __DIR__ . '/layout/order_eta.php'; ?>
     </div>
 
     <div class="button-row">

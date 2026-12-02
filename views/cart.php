@@ -5,7 +5,10 @@ require_once __DIR__ . '/layout/header.php';
 
 $items = $cartCtrl->getCartItems(get_cart_key());
 $subtotal = array_sum(array_column($items, 'line_total'));
-$delivery = $items ? DELIVERY_FEE : 0;
+require_once __DIR__ . '/../controllers/DeliveryController.php';
+$deliveryCtrl = new DeliveryController();
+$deliveryFrom = $deliveryCtrl->cheapestFee();
+$areas = array_column($deliveryCtrl->getOptions(), 'option_name');
 $problems = $cartCtrl->findStockProblems($items);
 ?>
 
@@ -70,8 +73,9 @@ $problems = $cartCtrl->findStockProblems($items);
 
             <aside class="summary-card">
                 <div class="summary-row"><span>Subtotal</span><span><?php echo ghs($subtotal); ?></span></div>
-                <div class="summary-row"><span>Delivery</span><span><?php echo ghs($delivery); ?></span></div>
-                <div class="summary-row summary-total"><span>Total</span><span><?php echo ghs($subtotal + $delivery); ?></span></div>
+                <div class="summary-row"><span>Delivery</span><span>from <?php echo ghs($deliveryFrom); ?></span></div>
+                <p class="summary-note"><?php echo $areas ? e(implode(' or ', $areas)) . '. ' : ''; ?>Choose at checkout and see when it arrives.</p>
+                <div class="summary-row summary-total"><span>Total before delivery</span><span><?php echo ghs($subtotal); ?></span></div>
                 <?php if ($problems): ?>
                     <span class="btn btn-primary btn-block is-disabled" aria-disabled="true">Fix quantities to check out</span>
                 <?php else: ?>

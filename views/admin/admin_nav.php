@@ -12,11 +12,14 @@ $newCollabs = (new CollabController())->countNew();
 $adminLinks = [
     'dashboard' => ['Dashboard', 'dashboard.php', 0],
     'orders' => ['Orders', 'orders.php', 0],
-    'designs' => ['Custom designs', 'designs.php', $pendingDesigns],
+    'customers' => ['Customers', 'customers.php', 0],
+    'delivery' => ['Delivery', 'delivery.php', 0],
+    'designs' => ['Designs', 'designs.php', $pendingDesigns],
     'products' => ['Products', 'products.php', 0],
     'community' => ['Community', 'community.php', $pendingPosts],
     'reviews' => ['Reviews', 'reviews.php', $pendingReviews],
     'collabs' => ['Collabs', 'collabs.php', $newCollabs],
+    'discounts' => ['Discounts', 'discounts.php', 0],
     'subscribers' => ['Email list', 'subscribers.php', 0],
 ];
 ?>

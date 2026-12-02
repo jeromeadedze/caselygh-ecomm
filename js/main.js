@@ -462,3 +462,163 @@
   }
   update();
 })();
+
+// Admin > Arrange shop order: drag by the handle, the arrow buttons, or type a position.
+(function () {
+  const list = document.querySelector('[data-sortable]');
+  if (!list) return;
+  const status = document.querySelector('[data-sortable-status]');
+  const items = () => [...list.children];
+  const name = (li) => li.querySelector('.arrange-name strong').textContent;
+  const renumber = (moved) => {
+    items().forEach((li, i) => { li.querySelector('input').value = i + 1; });
+    if (moved && status) status.textContent = name(moved) + ' is now number ' + (items().indexOf(moved) + 1) + ' of ' + items().length + '.';
+  };
+  const moveTo = (li, index) => {
+    const others = items().filter((x) => x !== li);
+    index = Math.max(0, Math.min(others.length, index));
+    list.insertBefore(li, others[index] || null);
+    renumber(li);
+  };
+
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-move]');
+    if (!btn) return;
+    const li = btn.closest('li');
+    moveTo(li, items().indexOf(li) + (btn.dataset.move === 'up' ? -1 : 1));
+    btn.focus();
+  });
+
+  list.addEventListener('change', (e) => {
+    if (!e.target.matches('input')) return;
+    const n = parseInt(e.target.value, 10);
+    if (n >= 1) moveTo(e.target.closest('li'), n - 1); else renumber();
+  });
+  // Enter in a position box moves the case instead of saving the whole form.
+  list.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true })); }
+  });
+
+  // Pointer drag (mouse and touch) on the handle.
+  list.addEventListener('pointerdown', (e) => {
+    const handle = e.target.closest('.arrange-handle');
+    if (!handle) return;
+    e.preventDefault();
+    const li = handle.closest('li');
+    li.classList.add('is-dragging');
+    handle.setPointerCapture(e.pointerId);
+    const onMove = (ev) => {
+      const over = items().find((x) => x !== li && (() => { const r = x.getBoundingClientRect(); return ev.clientY >= r.top && ev.clientY <= r.bottom; })());
+      if (over) {
+        const r = over.getBoundingClientRect();
+        list.insertBefore(li, ev.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+      }
+      // Scroll the page when dragging near the top or bottom edge.
+      if (ev.clientY < 60) window.scrollBy(0, -12); else if (ev.clientY > innerHeight - 60) window.scrollBy(0, 12);
+    };
+    const onUp = () => {
+      li.classList.remove('is-dragging');
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      renumber(li);
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  });
+})();
+
+// Checkout: the delivery area and weekend delivery update the fee, arrival date and total.
+(function () {
+  const box = document.querySelector('[data-delivery]');
+  if (!box) return;
+  const subtotal = parseFloat(box.dataset.subtotal) || 0;
+  const discount = () => parseFloat(box.dataset.discount) || 0;
+  const weekend = box.querySelector('input[name="weekend_delivery"]');
+  const ghs = (n) => 'GHS ' + n.toLocaleString('en-GH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const update = () => {
+    const chosen = box.querySelector('input[name="delivery_option"]:checked');
+    if (!chosen) return;
+    const wFee = chosen.dataset.weekendFee;
+    const canWeekend = wFee !== '';
+    if (weekend) {
+      weekend.disabled = !canWeekend;
+      if (!canWeekend) weekend.checked = false;
+      box.querySelector('[data-weekend-price]').textContent = canWeekend ? '(+' + ghs(parseFloat(wFee)) + ')' : '';
+      box.querySelector('[data-weekend-hint]').textContent = canWeekend
+        ? 'We also deliver on Saturday and Sunday, so it can arrive sooner.'
+        : 'Not available for this area.';
+    }
+    const useWeekend = weekend && weekend.checked;
+    box.querySelectorAll('input[name="delivery_option"]').forEach((r) => {
+      r.closest('label').querySelector('[data-eta-text]').textContent =
+        useWeekend && r.dataset.weekendFee !== '' ? r.dataset.etaWeekend : r.dataset.eta;
+    });
+    const fee = parseFloat(chosen.dataset.fee) + (useWeekend ? parseFloat(wFee) : 0);
+    const zone = chosen.closest('label').querySelector('strong').textContent;
+    document.querySelectorAll('[data-delivery-fee]').forEach((el) => { el.textContent = ghs(fee); });
+    document.querySelectorAll('[data-delivery-zone]').forEach((el) => { el.textContent = ' · ' + zone + (useWeekend ? ', weekend' : ''); });
+    document.querySelectorAll('[data-total]').forEach((el) => { el.textContent = ghs(subtotal - discount() + fee); });
+  };
+  box.addEventListener('change', update);
+  update();
+
+  // Discount code: Apply checks it and shows the saving. The code is checked again when the order is placed.
+  const dBox = document.querySelector('[data-discount-box]');
+  if (!dBox) return;
+  const input = dBox.querySelector('input');
+  const apply = dBox.querySelector('[data-discount-apply]');
+  const msg = dBox.querySelector('#discount-msg');
+  const row = document.querySelector('[data-discount-row]');
+  const setDiscount = (amount, code) => {
+    box.dataset.discount = amount;
+    row.hidden = !amount;
+    row.querySelector('[data-discount-code]').textContent = amount ? ' · ' + code : '';
+    row.querySelector('[data-discount-amount]').textContent = amount ? '−' + ghs(amount) : '';
+    update();
+  };
+  apply.hidden = false;
+  const check = async () => {
+    const code = input.value.trim();
+    if (!code) { setDiscount(0); msg.textContent = ''; return; }
+    apply.disabled = true;
+    try {
+      const res = await fetch(dBox.dataset.checkUrl + '?code=' + encodeURIComponent(code), { headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      msg.className = 'small ' + (data.success ? 'discount-ok' : 'field-error');
+      msg.textContent = data.success ? data.code + ': ' + data.label + ' applied.' : data.error;
+      input.setAttribute('aria-invalid', data.success ? 'false' : 'true');
+      setDiscount(data.success ? data.discount : 0, data.code);
+    } catch (e) {
+      msg.className = 'small field-error';
+      msg.textContent = 'Could not check the code. It will be checked when you pay.';
+    } finally {
+      apply.disabled = false;
+    }
+  };
+  apply.addEventListener('click', check);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  // Editing the code removes the old saving until it is applied again.
+  input.addEventListener('input', () => { if (parseFloat(box.dataset.discount)) { setDiscount(0); msg.textContent = ''; } });
+})();
+
+// Admin menu: one row. Keep the current page in view and fade the edge that has more links past it.
+(function () {
+  const nav = document.querySelector('.admin-ui .admin-nav');
+  if (!nav) return;
+  const mark = () => {
+    const more = [];
+    if (nav.scrollLeft > 2) more.push('start');
+    if (nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2) more.push('end');
+    nav.dataset.more = more.join(' ');
+  };
+  const active = nav.querySelector('.is-active');
+  if (active && nav.scrollWidth > nav.clientWidth) {
+    const left = active.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    nav.scrollLeft = left - (nav.clientWidth - active.offsetWidth) / 2;
+  }
+  mark();
+  nav.addEventListener('scroll', mark, { passive: true });
+  window.addEventListener('resize', mark);
+})();

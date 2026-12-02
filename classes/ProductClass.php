@@ -47,6 +47,32 @@ class ProductClass extends Database
         return $this->execute("INSERT INTO finals_phone_models (brand_id, model_name, sort_order) VALUES (?, ?, ?)", [$brandId, $name, $row['next']]);
     }
 
+    // ---------- Shop order ----------
+    public function getShopOrder()
+    {
+        $sql = "SELECT p.product_id, p.product_title, p.product_image, p.sort_order, c.collection_name
+                FROM finals_products p JOIN finals_collections c ON c.collection_id = p.collection_id
+                WHERE p.is_active = 1
+                ORDER BY p.sort_order IS NOT NULL, p.sort_order, p.created_at DESC, p.product_id DESC";
+        return $this->fetchAll($sql);
+    }
+
+    // $ids in shop order, first case first. Positions are 1, 2, 3…
+    public function saveShopOrder(array $ids)
+    {
+        try {
+            $this->beginTransaction();
+            foreach (array_values($ids) as $i => $id) {
+                $this->execute("UPDATE finals_products SET sort_order = ? WHERE product_id = ?", [$i + 1, $id]);
+            }
+            $this->commit();
+            return true;
+        } catch (Exception $e) {
+            $this->rollBack();
+            return false;
+        }
+    }
+
     // ---------- Products ----------
     /**
      * Products for the shop page.
@@ -57,8 +83,11 @@ class ProductClass extends Database
     {
         [$where, $params] = $this->productFilters($filters);
 
-        $order = "p.created_at DESC, p.product_id DESC";
-        if (($filters['sort'] ?? '') === 'low') {
+        // Default: the owner's shop order. Cases not arranged yet (new drops) come first, newest first.
+        $order = "p.sort_order IS NOT NULL, p.sort_order, p.created_at DESC, p.product_id DESC";
+        if (($filters['sort'] ?? '') === 'newest') {
+            $order = "p.created_at DESC, p.product_id DESC";
+        } elseif (($filters['sort'] ?? '') === 'low') {
             $order = "p.product_price ASC";
         } elseif (($filters['sort'] ?? '') === 'high') {
             $order = "p.product_price DESC";
@@ -71,7 +100,16 @@ class ProductClass extends Database
         if (!empty($filters['limit'])) {
             $sql .= " LIMIT " . (int) $filters['limit'] . " OFFSET " . max(0, (int) ($filters['offset'] ?? 0));
         }
-        return $this->fetchAll($sql, $params);
+        try {
+            return $this->fetchAll($sql, $params);
+        } catch (PDOException $e) {
+            // The shop order column is missing until its database update runs: show newest first meanwhile.
+            if (strpos($sql, 'p.sort_order') === false) {
+                throw $e;
+            }
+            error_log('Casely shop order: ' . $e->getMessage());
+            return $this->fetchAll(str_replace("p.sort_order IS NOT NULL, p.sort_order, ", '', $sql), $params);
+        }
     }
 
     public function countProducts(array $filters = [])

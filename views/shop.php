@@ -33,7 +33,7 @@ $filters = [
     'collection' => trim($_GET['collection'] ?? ''),
     'model_id' => $modelId,
     'q' => trim($_GET['q'] ?? ''),
-    'sort' => in_array($_GET['sort'] ?? '', ['newest', 'low', 'high'], true) ? $_GET['sort'] : 'newest',
+    'sort' => in_array($_GET['sort'] ?? '', ['newest', 'low', 'high'], true) ? $_GET['sort'] : 'featured',
 ];
 $perPage = 24;
 $totalProducts = $productCtrl->countProducts($filters);
@@ -48,7 +48,7 @@ function shop_url($ROOT_DIR, array $filters, array $change)
         'collection' => $filters['collection'],
         'model' => $filters['model_id'] ?: '',
         'q' => $filters['q'],
-        'sort' => $filters['sort'] === 'newest' ? '' : $filters['sort'],
+        'sort' => $filters['sort'] === 'featured' ? '' : $filters['sort'],
     ], $change);
     $params = array_filter($params, fn($v) => $v !== '' && $v !== null);
     return $ROOT_DIR . '/views/shop.php' . ($params ? '?' . http_build_query($params) : '');
@@ -112,6 +112,7 @@ function shop_url($ROOT_DIR, array $filters, array $change)
         </select>
         <label class="visually-hidden" for="shop-sort">Sort by</label>
         <select name="sort" id="shop-sort" class="input input-pill" data-autosubmit>
+            <option value="" <?php echo $filters['sort'] === 'featured' ? 'selected' : ''; ?>>Featured</option>
             <option value="newest" <?php echo $filters['sort'] === 'newest' ? 'selected' : ''; ?>>Newest</option>
             <option value="low" <?php echo $filters['sort'] === 'low' ? 'selected' : ''; ?>>Price: low to high</option>
             <option value="high" <?php echo $filters['sort'] === 'high' ? 'selected' : ''; ?>>Price: high to low</option>

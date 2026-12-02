@@ -102,7 +102,7 @@
     errorBox.hidden = !message;
   }
 
-  // ---------- steps (accordion) ----------
+  // ---------- steps (one tab row, one step shown at a time) ----------
   // Returns why a step is locked, or '' when it can be opened.
   function lockedReason(i) {
     if (i === STEP.layout && !hasPhotos()) return 'Add a photo first';
@@ -110,26 +110,37 @@
     return '';
   }
 
+  const stepTabs = $$('[data-step-tab]');
+  const tabRow = $('.step-tabs');
+  const stepsList = $('.steps-list');
+
   function openStep(i) {
+    i = Math.max(0, Math.min(STEP_COUNT - 1, i));
+    if (lockedReason(i)) i = STEP.photo; // a locked step sends you to add a photo
+    const changed = state.step !== i;
     state.step = i;
     $$('.step').forEach((section, idx) => {
-      const head = $('.step-head', section);
-      const body = $('.step-body', section);
+      const tab = stepTabs[idx];
       const reason = lockedReason(idx);
-      head.disabled = !!reason;
-      section.classList.toggle('is-disabled', !!reason);
-      const hint = $('[data-step-hint]', section);
-      if (hint) hint.textContent = reason;
-      const open = idx === i && !reason;
-      head.setAttribute('aria-expanded', open ? 'true' : 'false');
-      body.hidden = !open;
-      section.classList.toggle('is-open', open);
-      // Bring the opened step into view inside the scrolling steps list.
-      if (open && state.ready) head.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      tab.classList.toggle('is-locked', !!reason);
+      tab.title = reason;
+      $('[data-step-hint]', tab).textContent = reason ? ' (' + reason.toLowerCase() + ')' : '';
+      const open = idx === i;
+      if (open) tab.setAttribute('aria-current', 'step');
+      else tab.removeAttribute('aria-current');
+      section.hidden = !open;
       if (open && state.ready && idx === STEP.text && hasText()) state.selected = 'text';
       if (open && state.ready && (idx === STEP.photo || idx === STEP.layout) && hasPhotos() && !isCollage()) state.selected = 'photo';
     });
-    const shown = Math.max(i, 0) + 1;
+    if (state.ready && changed) {
+      stepsList.scrollTop = 0; // desktop: a new step starts at its top
+      // Keep the active tab in view when the row scrolls sideways on small screens.
+      const tab = stepTabs[i];
+      const left = tab.offsetLeft - (tabRow.clientWidth - tab.offsetWidth) / 2;
+      tabRow.scrollTo({ left: Math.max(0, left), behavior: 'instant' });
+    }
+    updateTabRowCue();
+    const shown = i + 1;
     $('#step-count').textContent = String(shown).padStart(2, '0') + '/' + String(STEP_COUNT).padStart(2, '0');
     $('#step-prev').disabled = i <= 0;
     $('#step-next').disabled = i >= STEP_COUNT - 1;
@@ -142,13 +153,48 @@
     n = Math.max(0, Math.min(STEP_COUNT - 1, n));
     if (lockedReason(n)) n = state.step;
     openStep(n);
+    revealSteps();
   }
 
-  $$('.step-head').forEach((head, i) => {
-    head.addEventListener('click', () => openStep(state.step === i ? -1 : i));
-  });
+  // Phones: the case is pinned at the top, so after a jump bring the tab row
+  // up to just under it, so the new step's options are what you see.
+  const canvas = $('.studio-canvas');
+  function revealSteps() {
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const under = canvas.getBoundingClientRect().bottom;
+    const top = tabRow.getBoundingClientRect().top;
+    if (top < under || top > window.innerHeight * 0.6) {
+      window.scrollTo({ top: window.scrollY + top - under - 8, behavior: 'instant' });
+    }
+  }
+
+  // Fade the edge of the tab row when more tabs sit past it.
+  function updateTabRowCue() {
+    const more = [];
+    if (tabRow.scrollLeft > 2) more.push('start');
+    if (tabRow.scrollLeft + tabRow.clientWidth < tabRow.scrollWidth - 2) more.push('end');
+    tabRow.dataset.more = more.join(' ');
+  }
+  tabRow.addEventListener('scroll', updateTabRowCue, { passive: true });
+  window.addEventListener('resize', updateTabRowCue);
+
+  stepTabs.forEach((tab, i) =>
+    tab.addEventListener('click', () => {
+      const reason = lockedReason(i);
+      openStep(i);
+      showError(reason ? reason + '. Layout and filters work on your photo.' : '');
+    })
+  );
   $('#step-prev').addEventListener('click', () => go(-1));
   $('#step-next').addEventListener('click', () => go(1));
+  // The phone and case type in the red bar open their step.
+  $$('[data-goto-step]').forEach((b) =>
+    b.addEventListener('click', () => {
+      openStep(parseInt(b.dataset.gotoStep, 10));
+      revealSteps();
+      if (b.dataset.gotoStep === '0' && window.matchMedia('(min-width: 1024px)').matches) $('#model-search').focus();
+    })
+  );
 
   // ---------- preview rendering ----------
   let collageKey = '';
@@ -202,6 +248,8 @@
     textInner.style.rotate = state.textRot + 'deg';
 
     $('[data-summary-model]').textContent = state.modelName || 'Choose your phone';
+    // An empty case asks for a photo; it steps aside once there's a photo or text.
+    $('#case-empty').hidden = hasPhotos() || hasText() || state.editing;
     $('[data-summary-type]').textContent = state.caseType + ' case' + (state.filter !== 'None' ? ' · ' + state.filter + ' filter' : '');
     $('[data-summary-price]').textContent = ghs(price());
 
@@ -245,7 +293,7 @@
   const modelBtns = $$('[data-model-id]');
   function selectModel(btn) {
     state.modelId = parseInt(btn.dataset.modelId, 10);
-    state.modelName = btn.textContent.trim();
+    state.modelName = btn.dataset.modelName || btn.textContent.trim();
     choose(modelBtns, btn);
     drawCamera();
     render();
@@ -260,7 +308,7 @@
     })
   );
   modelBtns.forEach((b) => b.addEventListener('click', () => selectModel(b)));
-  // Start on the newest model of the first brand.
+  // The list is newest first, so the first button is the newest phone.
   const startGroup = $$('[data-models-for]:not([hidden]) [data-model-id]');
   // Start on the phone they chose elsewhere on the site, else the newest listed.
   let savedPhoneId = '';
@@ -272,8 +320,55 @@
     if (brandBtn) brandBtn.click();
     selectModel(savedPhoneBtn);
   } else if (startGroup.length) {
-    selectModel(startGroup[startGroup.length - 1]);
+    selectModel(startGroup[0]);
   }
+
+  // Type your phone: filters every brand at once. Enter picks the first match.
+  const modelSearch = $('#model-search');
+  const brandRow = $('#brand-row');
+  function filterModels() {
+    const words = modelSearch.value.toLowerCase().replace(/(\d)([a-z])/g, '$1 $2').split(/\s+/).filter(Boolean);
+    const searching = words.length > 0;
+    brandRow.hidden = searching;
+    let matches = 0;
+    $$('[data-models-for]').forEach((list) => {
+      let listMatches = 0;
+      $$('.model-row', list).forEach((row) => {
+        let rowMatches = 0;
+        $$('[data-model-id]', row).forEach((b) => {
+          const name = b.dataset.modelName.toLowerCase().replace(/(\d)([a-z])/g, '$1 $2');
+          const hit = !searching || words.every((w) => name.includes(w));
+          b.hidden = !hit;
+          // Results lose their series row, so they show the full name ("iPhone 15 Pro", not "Pro").
+          b.dataset.short ??= b.textContent;
+          b.textContent = searching ? b.dataset.modelName : b.dataset.short;
+          if (hit) rowMatches++;
+        });
+        row.hidden = rowMatches === 0;
+        listMatches += rowMatches;
+      });
+      list.hidden = searching ? listMatches === 0 : list.dataset.modelsFor !== state.brand;
+      matches += listMatches;
+    });
+    $('#model-none').hidden = matches > 0;
+  }
+  modelSearch.addEventListener('input', filterModels);
+  modelSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modelSearch.value) { e.preventDefault(); modelSearch.value = ''; filterModels(); }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const first = $$('[data-model-id]').find((b) => !b.hidden && !b.closest('[hidden]'));
+    if (first) { first.click(); first.focus(); }
+  });
+  // Picking a phone from the results keeps the brand row in step with it.
+  modelBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!modelSearch.value) return;
+      const brand = b.closest('[data-models-for]').dataset.modelsFor;
+      state.brand = brand;
+      choose(brandBtns, brandBtns.find((x) => x.dataset.brand === brand) || brandBtns[0]);
+    })
+  );
 
   // ---------- step 2: case type ----------
   const typeBtns = $$('[data-case-type]');
@@ -370,10 +465,43 @@
     render();
   }
 
-  $('#photo-input').addEventListener('change', async (e) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = ''; // let the same file be picked again later
+  $$('[data-photo-input]').forEach((input) =>
+    input.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = ''; // let the same file be picked again later
+      addFiles(files);
+    })
+  );
+
+  // Drop photos anywhere on the studio; the case lights up while you drag.
+  let dragDepth = 0;
+  const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+  studio.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth++;
+    preview.classList.add('is-drop');
+  });
+  studio.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  studio.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) preview.classList.remove('is-drop');
+  });
+  studio.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    preview.classList.remove('is-drop');
+    addFiles(Array.from(e.dataTransfer.files || []));
+  });
+
+  function addFiles(files) {
     if (!files.length) return;
+    if (state.step !== STEP.photo) openStep(STEP.photo); // show the photo tray and controls
     const ok = files.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
     const room = MAX_PHOTOS - state.photos.length;
     let message = '';
@@ -390,7 +518,7 @@
     }
     photosChanged();
     added.forEach(measureColour);
-  });
+  }
 
   $('#photo-sort').addEventListener('click', async () => {
     await Promise.all(state.photos.map((p) => (p.hue || p.sat ? null : measureColour(p))));
@@ -1161,7 +1289,7 @@
     })
   );
 
-  openStep(0);
+  openStep(STEP.photo); // the phone is already picked, so start where the design starts
   render();
   state.ready = true; // after the first paint, opening a step may scroll the list
 

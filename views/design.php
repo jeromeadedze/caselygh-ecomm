@@ -2,6 +2,8 @@
 // Custom case studio: a full-screen page without the normal header/footer.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
+require_once __DIR__ . '/../controllers/VisitController.php';
+(new VisitController())->recordVisit(); // the studio has its own layout, so count the visit here
 
 $ROOT_DIR = root_dir();
 $modelsByBrand = (new ProductController())->getModelsByBrand();
@@ -39,6 +41,20 @@ if (is_logged_in()) {
 $myDesignCount = count($myDrafts) + count($myDesigns);
 
 $steps = ['Device model', 'Case type', 'Photo', 'Layout', 'Filters', 'Text'];
+$stepTabs = ['Phone', 'Case', 'Photo', 'Layout', 'Filters', 'Text']; // short names for the step tabs
+
+// Phones newest first, one row per series: "iPhone 16" with Plus, Pro and Pro Max beside it.
+// The list comes oldest first, so series are reversed; models inside a series keep their order.
+$seriesByBrand = [];
+foreach ($modelsByBrand as $brand => $models) {
+    $series = [];
+    foreach ($models as $m) {
+        $name = trim($m['model_name']);
+        $base = preg_replace('/\s+(Pro Max|Pro|Plus|mini|Ultra|FE)$/i', '', $name);
+        $series[$base][] = ['id' => (int) $m['model_id'], 'name' => $name, 'variant' => trim(substr($name, strlen($base)))];
+    }
+    $seriesByBrand[$brand] = array_reverse($series, true);
+}
 $fonts = [
     ['Script', "Pacifico, cursive"],
     ['Handwritten', "Caveat, cursive"],
@@ -115,6 +131,14 @@ define('MAX_STUDIO_PHOTOS', 36);
                 <p class="case-text layout-centre" id="case-text" style="font-family: Georgia, 'Times New Roman', serif; color:#FFFFFF"><span class="case-text-inner" id="case-text-inner"></span></p>
                 <div class="case-camera-svg" id="case-camera" aria-hidden="true"></div>
                 <div class="case-grid" id="case-grid" aria-hidden="true"></div>
+                <label class="case-empty" id="case-empty">
+                    <input type="file" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden" data-photo-input>
+                    <span class="case-empty-card">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+                        <span class="case-empty-title">Add your photo</span>
+                        <span class="case-empty-note">or drop it on the case</span>
+                    </span>
+                </label>
             </div>
             <!-- Selection box around the text: drag to move, corners to resize, top handle to rotate.
                  Keyboard users have the same controls as sliders and arrows in the Personalize step. -->
@@ -137,8 +161,8 @@ define('MAX_STUDIO_PHOTOS', 36);
     <aside class="studio-panel">
         <div class="studio-summary">
             <div class="studio-summary-text">
-                <p class="studio-summary-model" data-summary-model>iPhone</p>
-                <p data-summary-type>Standard case</p>
+                <p class="studio-summary-model"><button type="button" class="summary-change" data-goto-step="0"><span class="summary-change-value" data-summary-model>iPhone</span> <span class="summary-change-hint">Change<span class="visually-hidden"> phone</span></span></button></p>
+                <p><button type="button" class="summary-change" data-goto-step="1"><span class="summary-change-value" data-summary-type>Standard case</span> <span class="summary-change-hint">Change<span class="visually-hidden"> case</span></span></button></p>
                 <p data-summary-price><?php echo ghs(CUSTOM_CASE_PRICE); ?></p>
             </div>
             <div class="studio-summary-actions">
@@ -163,30 +187,44 @@ define('MAX_STUDIO_PHOTOS', 36);
 
         <p class="studio-error" id="studio-error" role="alert" hidden></p>
         <div class="studio-steps">
+            <nav class="step-tabs" aria-label="Design steps">
+                <?php foreach ($stepTabs as $i => $tab): ?>
+                    <button type="button" class="step-tab" data-step-tab="<?php echo $i; ?>" aria-controls="step-<?php echo $i; ?>" <?php echo $i === 2 ? 'aria-current="step"' : ''; ?>>
+                        <span class="step-tab-num" aria-hidden="true"><?php echo $i + 1; ?></span>
+                        <span class="step-tab-label"><?php echo $tab; ?></span>
+                        <span class="visually-hidden" data-step-hint></span>
+                    </button>
+                <?php endforeach; ?>
+            </nav>
             <div class="steps-list">
                 <?php foreach ($steps as $i => $label): ?>
-                    <section class="step" data-step="<?php echo $i; ?>">
-                        <h2 class="step-head-wrap">
-                            <button type="button" class="step-head" aria-expanded="<?php echo $i === 0 ? 'true' : 'false'; ?>" aria-controls="step-body-<?php echo $i; ?>">
-                                <span><?php echo str_pad($i + 1, 2, '0', STR_PAD_LEFT); ?>. <?php echo $label; ?></span>
-                                <span class="step-hint" data-step-hint></span>
-                                <span class="step-icon" aria-hidden="true"></span>
-                            </button>
-                        </h2>
-                        <div class="step-body" id="step-body-<?php echo $i; ?>" <?php echo $i === 0 ? '' : 'hidden'; ?>>
+                    <section class="step" data-step="<?php echo $i; ?>" id="step-<?php echo $i; ?>" aria-labelledby="step-title-<?php echo $i; ?>" <?php echo $i === 2 ? '' : 'hidden'; ?>>
+                        <h2 class="step-title" id="step-title-<?php echo $i; ?>"><?php echo $label; ?></h2>
+                        <div class="step-body">
                             <?php if ($i === 0): ?>
-                                <div class="chip-row tight" role="group" aria-label="Phone brand">
+                                <label class="model-search">
+                                    <span class="visually-hidden">Type your phone</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                                    <input type="search" id="model-search" class="input" placeholder="Type your phone" autocomplete="off" enterkeyhint="done">
+                                </label>
+                                <div class="chip-row tight" role="group" aria-label="Phone brand" id="brand-row">
                                     <?php foreach (array_keys($modelsByBrand) as $brand): ?>
                                         <button type="button" class="pick <?php echo $brand === $firstBrand ? 'is-on' : ''; ?>" data-brand="<?php echo e($brand); ?>"><?php echo e($brand); ?></button>
                                     <?php endforeach; ?>
                                 </div>
-                                <?php foreach ($modelsByBrand as $brand => $models): ?>
-                                    <div class="pick-grid" data-models-for="<?php echo e($brand); ?>" <?php echo $brand === $firstBrand ? '' : 'hidden'; ?>>
-                                        <?php foreach ($models as $m): ?>
-                                            <button type="button" class="pick" data-model-id="<?php echo (int) $m['model_id']; ?>"><?php echo e($m['model_name']); ?></button>
+                                <?php foreach ($seriesByBrand as $brand => $series): ?>
+                                    <div class="model-list" data-models-for="<?php echo e($brand); ?>" <?php echo $brand === $firstBrand ? '' : 'hidden'; ?>>
+                                        <?php foreach ($series as $base => $models): ?>
+                                            <div class="model-row" role="group" aria-label="<?php echo e($base); ?>">
+                                                <?php foreach ($models as $n => $m): ?>
+                                                    <?php // The first button names the series; the rest only need "Pro", "Pro Max"… ?>
+                                                    <button type="button" class="pick" data-model-id="<?php echo $m['id']; ?>" data-model-name="<?php echo e($m['name']); ?>"<?php echo $n > 0 && $m['variant'] !== '' ? ' aria-label="' . e($m['name']) . '"' : ''; ?>><?php echo e($n > 0 && $m['variant'] !== '' ? $m['variant'] : $m['name']); ?></button>
+                                                <?php endforeach; ?>
+                                            </div>
                                         <?php endforeach; ?>
                                     </div>
                                 <?php endforeach; ?>
+                                <p class="field-note" id="model-none" hidden>No phone matches that. Check the spelling, or pick your brand above.</p>
 
                             <?php elseif ($i === 1): ?>
                                 <div class="pick-grid">
@@ -204,9 +242,10 @@ define('MAX_STUDIO_PHOTOS', 36);
                                 <label class="upload-box">
                                     <svg class="icon-bold" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
                                     <span data-upload-label>Add photos</span>
-                                    <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden">
+                                    <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden" data-photo-input>
                                 </label>
                                 <p class="field-note">Add 1 photo, or up to <?php echo MAX_STUDIO_PHOTOS; ?> for a collage. JPG, PNG or WebP. Bigger photos print sharper.</p>
+                                <p class="studio-disclaimer">Very bright photos can print with slight colour or hue differences. If yours might, Casely will reach out before printing.</p>
 
                                 <div class="photo-tray" id="photo-tray" hidden>
                                     <div class="photo-tray-head">
