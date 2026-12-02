@@ -1076,6 +1076,10 @@ select.input {
 .step-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; font-weight: 700; }
 .step-arrow { display: grid; place-items: center; width: 6rem; height: 3.5rem; border-radius: 999px; border: 2px solid var(--ink); background: none; }
 .step-arrow:disabled { opacity: .2; cursor: not-allowed; }
+.studio-error { display: flex; align-items: flex-start; gap: .5rem; }
+.studio-error > p { flex: 1; min-width: 0; }
+.studio-error-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -.375rem -.5rem -.375rem 0; border: 0; border-radius: .375rem; background: none; color: inherit; }
+@media (hover: hover) { .studio-error-close:hover { background: color-mix(in oklab, var(--destructive) 12%, transparent); } }
 .studio-error { background: color-mix(in oklab, var(--destructive) 12%, white); color: var(--destructive-text);border-radius: 1rem; padding: .75rem 1rem; font-weight: 700; font-size: .9rem; }
 
 .design-choices { display: flex; gap: 1rem; }
@@ -1203,6 +1207,7 @@ select.input {
   .draft-status-row { grid-area: status; padding: .25rem 1rem; }
   .studio-error {
     grid-area: options; align-self: start; position: relative; z-index: 7; margin: .5rem .75rem 0;
+    padding: .625rem .75rem; font-size: .8125rem; line-height: 1.4;
     border: 1px solid color-mix(in oklab, var(--destructive) 30%, white);
   }
 

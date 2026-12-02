@@ -185,7 +185,12 @@ define('MAX_STUDIO_PHOTOS', 36);
             <svg class="designs-open-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </button>
 
-        <p class="studio-error" id="studio-error" role="alert" hidden></p>
+        <div class="studio-error" id="studio-error" hidden>
+            <p id="studio-error-text" role="alert"></p>
+            <button type="button" class="studio-error-close" id="studio-error-close" aria-label="Dismiss message">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
         <div class="studio-steps">
             <nav class="step-tabs" aria-label="Design steps">
                 <?php foreach ($stepTabs as $i => $tab): ?>

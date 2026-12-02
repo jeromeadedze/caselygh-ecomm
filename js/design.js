@@ -97,8 +97,9 @@
   // Every option starts with its selected state announced too.
   $$('.pick, .swatch').forEach((b) => b.setAttribute('aria-pressed', b.classList.contains('is-on') ? 'true' : 'false'));
 
+  $('#studio-error-close').addEventListener('click', () => showError(''));
   function showError(message) {
-    errorBox.textContent = message;
+    $('#studio-error-text').textContent = message;
     errorBox.hidden = !message;
   }
 
