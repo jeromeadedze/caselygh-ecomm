@@ -33,12 +33,13 @@ $subscribers = $subCtrl->getSubscribed($perPage, ($page - 1) * $perPage);
     <?php else: ?>
         <div class="table-wrap subscriber-table" tabindex="0" role="region" aria-label="Email list">
             <table class="table">
-                <thead><tr><th scope="col">Email</th><th scope="col">Signed up</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <thead><tr><th scope="col">Email</th><th scope="col" class="subscriber-date">Signed up</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
                 <tbody>
                 <?php foreach ($subscribers as $s): ?>
                     <tr>
-                        <td class="subscriber-email"><?php echo e($s['email']); ?></td>
-                        <td><?php echo date('j M Y', strtotime($s['created_at'])); ?></td>
+                        <?php $signedUp = date('j M Y', strtotime($s['created_at'])); ?>
+                        <td class="subscriber-email"><?php echo e($s['email']); ?><span class="subscriber-date-inline muted small">Signed up <?php echo $signedUp; ?></span></td>
+                        <td class="subscriber-date"><?php echo $signedUp; ?></td>
                         <td>
                             <form action="<?php echo $ROOT_DIR; ?>/actions/unsubscribe_action.php" method="POST" data-keep-place class="inline-form"
                                   data-confirm-title="Remove <?php echo e($s['email']); ?> from the email list?" data-confirm-body="They won't be in the next download. They can sign up again from the shop." data-confirm-yes="Remove" data-confirm-no="Keep">

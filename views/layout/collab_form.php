@@ -30,10 +30,11 @@ $errorText = fn($key) => ($collabError['field'] ?? null) === $key ? '<span class
         <label class="field">
             <span>Email or phone number</span>
             <input type="text" name="contact" class="input" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" required
-                   placeholder="you@example.com" value="<?php echo $old('contact'); ?>"
-                   aria-describedby="<?php echo $described('contact'); ?>" <?php echo $invalid('contact'); ?>>
+                   value="<?php echo $old('contact'); ?>"
+                   aria-describedby="<?php echo $described('contact', 'collab-contact-hint'); ?>" <?php echo $invalid('contact'); ?>>
             <?php echo $errorText('contact'); ?>
         </label>
+        <p class="field-note" id="collab-contact-hint">We'll reply here. An email address or a WhatsApp number like 024 123 4567 both work.</p>
         <label class="field">
             <span>Your collab idea</span>
             <textarea name="idea" class="input" rows="5" minlength="<?php echo CollabController::IDEA_MIN; ?>" maxlength="<?php echo CollabController::IDEA_MAX; ?>" required

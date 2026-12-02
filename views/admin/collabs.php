@@ -45,7 +45,7 @@ $moves = [
                     </div>
                     <p class="collab-request-contact small">
                         <?php if ($contactLink): ?>
-                            <a href="<?php echo e($contactLink); ?>" class="text-link" <?php echo str_starts_with($contactLink, 'https://') ? 'target="_blank" rel="noopener"' : ''; ?>><?php echo e($r['contact']); ?><?php if (str_starts_with($contactLink, 'https://wa.me/')): ?><span class="visually-hidden"> on WhatsApp (opens in a new tab)</span><?php endif; ?></a>
+                            <a href="<?php echo e($contactLink); ?>" class="text-link" <?php echo str_starts_with($contactLink, 'https://') ? 'target="_blank" rel="noopener"' : ''; ?>><?php echo e($r['contact']); ?><?php if (str_starts_with($contactLink, 'https://wa.me/')): ?> (WhatsApp)<span class="visually-hidden">, opens in a new tab</span><?php endif; ?></a>
                         <?php else: ?>
                             <?php echo e($r['contact']); ?>
                         <?php endif; ?>

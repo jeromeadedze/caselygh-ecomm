@@ -695,6 +695,13 @@ select.input {
 .collab-request-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
 .collab-request-head h2, .collab-request-contact, .collab-request-idea { min-width: 0; overflow-wrap: anywhere; }
 .subscriber-email { overflow-wrap: anywhere; }
+/* On phones the sign-up date sits under the email, so the email gets the full width. */
+.subscriber-date { display: none; }
+.subscriber-date-inline { display: block; margin-top: .15rem; }
+@media (min-width: 640px) {
+  .subscriber-date { display: table-cell; }
+  .subscriber-date-inline { display: none; }
+}
 /* Spam trap on public forms: off screen for people, still filled in by bots. */
 .spam-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .collab-invite-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
