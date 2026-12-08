@@ -19,7 +19,7 @@ $page_description = $page_description ?? 'Design your own phone case or shop rea
 $active_nav = $active_nav ?? '';
 
 $navLinks = [
-    'shop' => ['Shop', $ROOT_DIR . '/views/shop.php'],
+    'shop' => ['Shop', $ROOT_DIR . '/index.php#shop'], // the phone finder and latest designs on the home page
     'design' => ['Customize', $ROOT_DIR . '/index.php#how'], // the three steps on the home page, which lead into the studio
     'community' => ['Community', $ROOT_DIR . '/index.php#community'], // the Casely Community strip on the home page
 ];
