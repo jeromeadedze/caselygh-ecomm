@@ -9,8 +9,9 @@ require_once __DIR__ . '/../controllers/DraftController.php';
 
 $orderCtrl = new OrderController();
 $orders = $orderCtrl->getOrdersByCustomer(get_user_id());
-$posts = (new CommunityController())->getPostsByCustomer(get_user_id());
-$rewardCodes = array_filter(array_column($posts, 'reward_code'));
+$communityCtrl = new CommunityController();
+$posts = $communityCtrl->getPostsByCustomer(get_user_id());
+$rewardCodes = $communityCtrl->getUsableRewardCodes(get_user_id());
 $drafts = (new DraftController())->getDrafts(get_user_id());
 ?>
 
@@ -25,11 +26,12 @@ $drafts = (new DraftController())->getDrafts(get_user_id());
 
     <?php if ($rewardCodes): ?>
         <div class="notice notice-pink">
-            <strong>Your discount codes:</strong>
-            <?php foreach ($rewardCodes as $code): ?>
-                <code class="code-chip"><?php echo e($code); ?></code>
+            <strong>Your discount <?php echo count($rewardCodes) === 1 ? 'code' : 'codes'; ?>, thanks for sharing your photo:</strong>
+            <?php foreach ($rewardCodes as $r): ?>
+                <span class="reward-code"><code class="code-chip"><?php echo e($r['code']); ?></code>
+                    <span class="small"><?php echo rtrim(rtrim(number_format($r['value'], 2), '0'), '.'); ?>% off your cases<?php echo $r['ends_on'] ? ', until ' . date('j M Y', strtotime($r['ends_on'])) : ''; ?></span></span>
             <?php endforeach; ?>
-            <span class="small">Mention your code to the Casely team on your next order.</span>
+            <span class="small">Enter it at checkout. Each code works once.</span>
         </div>
     <?php endif; ?>
 

@@ -22,7 +22,7 @@ $areaForm = function (array $a) use ($ROOT_DIR, $old) {
     $f = 'area-' . ($id ?: 'new');
     [$from, $to] = DeliveryController::arrivalWindow($a['days_min'] ?? 1, $a['days_max'] ?? 2, false);
     ?>
-    <form action="<?php echo $ROOT_DIR; ?>/actions/save_delivery_action.php" method="POST" class="form-card delivery-area" id="<?php echo $id ? 'area-' . $id : 'add-area'; ?>">
+    <form action="<?php echo $ROOT_DIR; ?>/actions/save_delivery_action.php" method="POST" data-pending="Saving…" class="form-card delivery-area" id="<?php echo $id ? 'area-' . $id : 'add-area'; ?>">
         <?php echo csrf_field(); ?>
         <input type="hidden" name="option_id" value="<?php echo $id; ?>">
         <h2 class="section-title-sm"><?php echo $id ? e($a['option_name']) : 'Add a delivery area'; ?><?php if ($id && !$a['is_active']): ?> <span class="status status-hidden">Hidden</span><?php endif; ?></h2>

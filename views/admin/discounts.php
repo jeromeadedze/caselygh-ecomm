@@ -39,7 +39,7 @@ $state = function (array $d) use ($today) {
         <p class="notice">Discount codes are not switched on yet. Run the discount codes database update first.</p>
     <?php endif; ?>
 
-    <form action="<?php echo $ROOT_DIR; ?>/actions/save_discount_action.php" method="POST" class="form-card" id="new-code">
+    <form action="<?php echo $ROOT_DIR; ?>/actions/save_discount_action.php" method="POST" class="form-card" id="new-code" data-pending="Creating…">
         <?php echo csrf_field(); ?>
         <h2 class="section-title-sm">New discount code</h2>
         <p class="muted small discount-intro">Customers type the code at checkout. It comes off the cases, not delivery. A code counts as used once its order is paid.</p>

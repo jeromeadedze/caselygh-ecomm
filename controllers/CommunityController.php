@@ -1,7 +1,12 @@
 <?php
 
 require_once __DIR__ . "/../classes/CommunityClass.php";
+require_once __DIR__ . "/../classes/DiscountClass.php";
 require_once __DIR__ . "/../functions/upload_functions.php";
+
+// The thank-you code for an approved community photo. Change these in core/app_config.php.
+if (!defined('COMMUNITY_REWARD_PERCENT')) define('COMMUNITY_REWARD_PERCENT', 10); // % off the cases
+if (!defined('COMMUNITY_REWARD_DAYS')) define('COMMUNITY_REWARD_DAYS', 90);       // days it can be used for
 
 /**
  * CommunityController
@@ -57,15 +62,57 @@ class CommunityController
     }
 
     /**
-     * Approve or reject a post. Approving creates the customer's reward
-     * code (shown in their account) for their next order.
+     * Approve or reject a post. Approving gives the customer a one-use discount
+     * code for their next order. It goes into the discount codes list, so it
+     * works at checkout and shows in Admin > Discounts.
      */
     public function moderate($postId, $decision)
     {
         if (!in_array($decision, ['approved', 'rejected'], true)) {
             return false;
         }
-        $code = $decision === 'approved' ? 'COMMUNITY-' . strtoupper(bin2hex(random_bytes(3))) : null;
+        $post = $this->communityModel->getPost((int) $postId);
+        if (!$post) {
+            return false;
+        }
+        $code = null;
+        if ($decision === 'approved') {
+            // A post approved again keeps its first code.
+            $code = $post['reward_code'] ?: 'COMMUNITY-' . strtoupper(bin2hex(random_bytes(3)));
+            if (!$this->createRewardCode($code)) {
+                return false;
+            }
+        }
         return $this->communityModel->setStatus($postId, $decision, $code);
+    }
+
+    // Adds the code to the discount codes list, unless it's already there.
+    private function createRewardCode($code)
+    {
+        $discounts = new DiscountClass();
+        try {
+            if ($discounts->getByCode($code)) {
+                return true;
+            }
+            return $discounts->add([
+                'code' => $code, 'kind' => 'percent', 'value' => COMMUNITY_REWARD_PERCENT,
+                'min_subtotal' => null, 'starts_on' => null, 'max_uses' => 1,
+                'ends_on' => date('Y-m-d', strtotime('+' . COMMUNITY_REWARD_DAYS . ' days')),
+            ]);
+        } catch (Exception $e) {
+            error_log('Casely community reward: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // The customer's community codes that can still be used, with what each gives.
+    public function getUsableRewardCodes($customerId)
+    {
+        try {
+            return $this->communityModel->getUsableRewardCodes($customerId);
+        } catch (Exception $e) {
+            error_log('Casely community reward: ' . $e->getMessage());
+            return [];
+        }
     }
 }

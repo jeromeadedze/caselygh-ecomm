@@ -23,6 +23,103 @@
     if (count) count.classList.add('is-bumped');
   }
 
+  // ---------- Form checks ----------
+  // Before a form is sent, each field is checked here and any problem is shown
+  // in plain words right under that field. The server checks everything again,
+  // so these checks only save the customer a round trip.
+  const fieldLabel = (el) => {
+    const span = el.closest('label') && el.closest('label').querySelector('span');
+    const legend = el.closest('fieldset') && el.closest('fieldset').querySelector('legend');
+    return ((span || legend || {}).textContent || 'This field').trim().replace(/\s*\(.*\)$/, '');
+  };
+  const problemWith = (el) => {
+    const v = el.validity;
+    const value = (el.value || '').trim();
+    if (v.valueMissing || (el.required && el.type !== 'file' && el.type !== 'checkbox' && el.type !== 'radio' && !value)) {
+      if (el.dataset.msgMissing) return el.dataset.msgMissing;
+      if (el.type === 'radio') return 'Choose one of these options.';
+      if (el.tagName === 'SELECT') return 'Choose ' + fieldLabel(el).toLowerCase() + '.';
+      return fieldLabel(el) + ' is required.';
+    }
+    if (v.typeMismatch && el.type === 'email') return 'Enter an email address like name@example.com.';
+    if (v.typeMismatch) return 'Check this and try again.';
+    if (v.tooShort) return 'Use at least ' + el.minLength + ' characters.';
+    if (v.tooLong) return 'Use ' + el.maxLength + ' characters or fewer.';
+    if (v.badInput) return 'Enter a number.';
+    if (v.rangeUnderflow) return 'Enter ' + el.min + ' or more.';
+    if (v.rangeOverflow) return 'Enter ' + el.max + ' or less.';
+    if (v.stepMismatch) return 'Enter a whole number.';
+    if (v.patternMismatch) return el.dataset.msgPattern || 'Check the format and try again.';
+    if (value && el.dataset.rule === 'phone' && !/^\+?\d{9,15}$/.test(value.replace(/[\s-]/g, ''))) {
+      return 'Enter a phone number like 024 123 4567.';
+    }
+    if (value && el.dataset.rule === 'password' && !(/[A-Za-z]/.test(value) && /\d/.test(value))) {
+      return 'Add at least one letter and one number.';
+    }
+    if (el.dataset.match) {
+      const other = el.form.elements[el.dataset.match];
+      if (other && value && el.value !== other.value) return el.dataset.msgMatch || 'These don’t match.';
+    }
+    return '';
+  };
+  let errorCount = 0;
+  const showProblem = (el, text) => {
+    let note = el._errorNote;
+    if (!text) {
+      if (note) note.hidden = true;
+      el.removeAttribute('aria-invalid');
+      return true;
+    }
+    if (!note) {
+      note = document.createElement('span');
+      note.className = 'field-error field-error-inline';
+      note.id = 'field-error-' + (++errorCount);
+      // Inside a <label> the note would become part of the field's name, so screen
+      // readers get it once, as the field's description, instead.
+      note.setAttribute('aria-hidden', 'true');
+      const spot = el.type === 'radio' ? el.closest('fieldset') : el;
+      if (spot === el && el.closest('label')) el.closest('label').append(note);
+      else (spot || el).after(note);
+      el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + note.id).trim());
+      el._errorNote = note;
+    }
+    note.textContent = text;
+    note.hidden = false;
+    el.setAttribute('aria-invalid', 'true');
+    return false;
+  };
+  const check = (el) => showProblem(el, problemWith(el));
+  const checkable = (f) => f instanceof HTMLFormElement
+    && !f.matches('[data-inline], [method="dialog"], .footer-signup-form, [data-no-check]');
+  const fieldsOf = (f) => [...f.elements].filter((el) => el.willValidate && !el.disabled && el.type !== 'hidden'
+    && (el.type !== 'radio' || f.elements[el.name][0] === el || f.elements[el.name] === el) // one check per radio group
+    && (el.required || el.minLength > 0 || el.maxLength > 0 || el.pattern || el.min || el.max
+      || el.type === 'email' || el.type === 'number' || el.dataset.rule || el.dataset.match));
+  document.querySelectorAll('form').forEach((f) => { if (checkable(f) && fieldsOf(f).length) f.noValidate = true; });
+  // Runs before any other submit handler, so a form with a problem is never sent.
+  document.addEventListener('submit', (e) => {
+    const f = e.target;
+    if (!checkable(f) || !f.noValidate) return;
+    const bad = fieldsOf(f).filter((el) => !check(el));
+    if (!bad.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    bad[0].focus();
+  }, true);
+  // While a field shows a problem, it re-checks as the customer types, so the
+  // message goes as soon as it's fixed. A field left with a wrong value is checked on leaving it.
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el._errorNote && !el._errorNote.hidden) check(el);
+    const twin = el.form && el.form.querySelector('[data-match="' + el.name + '"]');
+    if (twin && twin._errorNote && !twin._errorNote.hidden) check(twin);
+  });
+  document.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (!el.form || !el.form.noValidate || !el.value || el.type === 'radio') return;
+    if (fieldsOf(el.form).includes(el)) check(el);
+  });
+
   // Buttons that send a form to the server show they're working, and a second
   // click can't send it twice (e.g. two orders from a double-clicked Pay).
   document.querySelectorAll('form[data-pending]').forEach((f) => {

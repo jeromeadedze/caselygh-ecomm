@@ -65,7 +65,7 @@ $deliveryFee = $current ? (float) $current['fee'] + ($weekendOn && $current['wee
             </label>
             <label class="field">
                 <span>Phone number (for the rider)</span>
-                <input type="tel" name="delivery_phone" class="input" required autocomplete="tel" placeholder="024 123 4567"
+                <input type="tel" name="delivery_phone" class="input" required data-rule="phone" autocomplete="tel" placeholder="024 123 4567"
                        value="<?php echo e($old['phone'] ?? $customer['customer_contact']); ?>">
             </label>
             <label class="field">
@@ -105,7 +105,7 @@ $deliveryFee = $current ? (float) $current['fee'] + ($weekendOn && $current['wee
             <div class="field discount-field" data-discount-box data-check-url="<?php echo $ROOT_DIR; ?>/actions/check_discount_action.php">
                 <label for="discount-code">Discount code <span class="muted">(optional)</span></label>
                 <span class="discount-row">
-                    <input type="text" id="discount-code" name="discount_code" class="input" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                    <input type="text" id="discount-code" name="discount_code" class="input" maxlength="30" pattern="[A-Za-z0-9 _\-]*" data-msg-pattern="Codes use only letters and numbers, like SUMMER10." autocomplete="off" autocapitalize="characters" spellcheck="false"
                            value="<?php echo e($code); ?>" aria-describedby="discount-msg">
                     <button type="button" class="btn btn-outline btn-sm" data-discount-apply hidden>Apply</button>
                 </span>

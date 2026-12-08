@@ -59,6 +59,18 @@ class CommunityClass extends Database
         return $this->execute("UPDATE finals_community_posts SET status = ?, reward_code = COALESCE(?, reward_code) WHERE post_id = ?", [$status, $rewardCode, $postId]);
     }
 
+    public function getUsableRewardCodes($customerId)
+    {
+        $sql = "SELECT d.code, d.value, d.ends_on
+                FROM finals_community_posts cp
+                JOIN finals_discount_codes d ON d.code = cp.reward_code
+                WHERE cp.customer_id = ? AND d.is_active = 1
+                  AND (d.max_uses IS NULL OR d.used_count < d.max_uses)
+                  AND (d.ends_on IS NULL OR d.ends_on >= CURDATE())
+                ORDER BY d.created_at DESC";
+        return $this->fetchAll($sql, [$customerId]);
+    }
+
     public function countPending()
     {
         $row = $this->fetchOne("SELECT COUNT(*) AS n FROM finals_community_posts WHERE status = 'pending'");

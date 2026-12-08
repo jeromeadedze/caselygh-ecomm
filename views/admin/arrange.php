@@ -24,7 +24,7 @@ $unarranged = count(array_filter($cases, fn($c) => $c['sort_order'] === null));
         <?php if (!$cases): ?>
             <p class="muted">No cases are shown in the shop yet.</p>
         <?php else: ?>
-            <form action="<?php echo $ROOT_DIR; ?>/actions/save_shop_order_action.php" method="POST">
+            <form action="<?php echo $ROOT_DIR; ?>/actions/save_shop_order_action.php" method="POST" data-pending="Saving…">
                 <?php echo csrf_field(); ?>
                 <ol class="arrange-list" data-sortable>
                     <?php foreach ($cases as $i => $c): ?>

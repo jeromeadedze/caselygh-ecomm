@@ -21,3 +21,7 @@ define("SESSION_TIMEOUT", 60 * 60);
 
 // Upload limit for photos (bytes).
 define("MAX_UPLOAD_BYTES", 8 * 1024 * 1024);
+
+// Thank-you discount code for an approved community photo (one use).
+define("COMMUNITY_REWARD_PERCENT", 10); // % off the cases
+define("COMMUNITY_REWARD_DAYS", 90);    // days the code can be used for

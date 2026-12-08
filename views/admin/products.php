@@ -29,7 +29,7 @@ $latestMax = ProductController::LATEST_DESIGNS;
     <div class="cart-layout" style="grid-template-columns: minmax(0, 1fr)">
         <section class="form-card" id="case-form">
             <h2 class="section-title-sm"><?php echo $editing ? 'Edit ' . e($editing['product_title']) : 'Add a case'; ?></h2>
-            <form action="<?php echo $ROOT_DIR; ?>/actions/save_product_action.php" method="POST" enctype="multipart/form-data">
+            <form action="<?php echo $ROOT_DIR; ?>/actions/save_product_action.php" method="POST" enctype="multipart/form-data" data-pending="Saving…">
                 <?php echo csrf_field(); ?>
                 <?php if ($editing): ?>
                     <input type="hidden" name="product_id" value="<?php echo (int) $editing['product_id']; ?>">

@@ -29,7 +29,7 @@ unset($_SESSION['old_register']);
         <div class="two-col">
             <label class="field">
                 <span>Phone number</span>
-                <input type="tel" name="customer_contact" class="input" required placeholder="024 123 4567" autocomplete="tel" value="<?php echo e($old['contact'] ?? ''); ?>">
+                <input type="tel" name="customer_contact" class="input" required data-rule="phone" placeholder="024 123 4567" autocomplete="tel" value="<?php echo e($old['contact'] ?? ''); ?>">
             </label>
             <label class="field">
                 <span>Town or city</span>
@@ -38,12 +38,12 @@ unset($_SESSION['old_register']);
         </div>
         <label class="field">
             <span>Password</span>
-            <input type="password" name="customer_pass" class="input" required minlength="8" autocomplete="new-password" aria-describedby="pass-hint">
+            <input type="password" name="customer_pass" class="input" required minlength="8" data-rule="password" autocomplete="new-password" aria-describedby="pass-hint">
         </label>
         <p class="field-note" id="pass-hint">At least 8 characters, with a letter and a number.</p>
         <label class="field">
             <span>Confirm password</span>
-            <input type="password" name="confirm_pass" class="input" required minlength="8" autocomplete="new-password">
+            <input type="password" name="confirm_pass" class="input" required data-match="customer_pass" data-msg-missing="Type your password again." data-msg-match="The two passwords don’t match." autocomplete="new-password">
         </label>
         <button type="submit" class="btn btn-primary btn-block">Create account</button>
         <p class="muted small center">Already have an account? <a href="<?php echo $ROOT_DIR; ?>/views/login.php" class="text-link">Log in</a></p>

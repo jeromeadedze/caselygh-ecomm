@@ -39,13 +39,25 @@ function save_uploaded_image($file, $targetDir, array $allowed = ['image/jpeg', 
     if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true)) {
         // Almost always folder permissions on the server: the web server can't write to uploads/.
         error_log('Casely upload: cannot create folder ' . $targetDir);
-        return ['success' => false, 'error' => 'Unable to save your photo. Try again in a moment.'];
+        return ['success' => false, 'error' => upload_folder_error($targetDir)];
     }
 
     $filename = date('Ymd') . '-' . bin2hex(random_bytes(10)) . '.' . $extensions[$mime];
     if (!move_uploaded_file($file['tmp_name'], $targetDir . '/' . $filename)) {
         error_log('Casely upload: cannot write to ' . $targetDir . ' (is it writable by the web server?)');
-        return ['success' => false, 'error' => 'Unable to save your photo. Try again in a moment.'];
+        return ['success' => false, 'error' => upload_folder_error($targetDir)];
     }
     return ['success' => true, 'filename' => $filename];
+}
+
+// Customers see a short message. A logged-in admin also sees which folder the
+// server could not write to, so the fix (folder permissions 777) is clear.
+function upload_folder_error($targetDir)
+{
+    $message = 'Unable to save your photo. Try again in a moment.';
+    if (function_exists('is_admin') && is_admin()) {
+        $folder = preg_replace('#^.*?/((uploads|images)/.*)$#', '$1', str_replace('\\', '/', $targetDir));
+        $message .= ' (Admin: the server can\'t write to the folder ' . $folder . '. In FileZilla, set the uploads folder\'s permissions to 777.)';
+    }
+    return $message;
 }
