@@ -45,6 +45,13 @@ class OrderController
         if (!preg_match('/^\+?\d{9,15}$/', preg_replace('/[\s-]/', '', $delivery['phone']))) {
             return ['success' => false, 'error' => 'Enter a valid phone number for delivery.'];
         }
+        // Match the database columns, so a long entry gets a clear message instead of a failed order.
+        $limits = ['name' => [100, 'Full name'], 'phone' => [20, 'Phone number'], 'address' => [255, 'Address'], 'city' => [60, 'Town or city']];
+        foreach ($limits as $field => [$max, $label]) {
+            if (mb_strlen(trim($delivery[$field])) > $max) {
+                return ['success' => false, 'error' => "$label is too long. Use $max characters or fewer."];
+            }
+        }
 
         $orderId = $this->orderModel->createOrder($customerId, array_map('trim', $delivery), $cartItems, $quote);
         return $orderId ? ['success' => true, 'order_id' => $orderId] : ['success' => false, 'error' => 'We could not create your order. Try again.'];

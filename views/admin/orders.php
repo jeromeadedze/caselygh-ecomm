@@ -46,7 +46,7 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
         <nav class="chip-row tight" aria-label="Filter by status">
             <?php foreach ($views as $v => $label): $n = $viewCount($v); ?>
                 <a href="<?php echo e($listUrl(['status' => $v, 'page' => ''])); ?>" class="chip <?php echo $status === $v ? 'is-on' : ''; ?>" <?php echo $status === $v ? 'aria-current="page"' : ''; ?>>
-                    <?php echo $label; ?><?php if ($n): ?> <span class="chip-count"><?php echo $n; ?></span><?php endif; ?>
+                    <?php echo $label; ?><?php if ($n): ?> <span class="chip-count"><?php echo number_format($n); ?></span><?php endif; ?>
                 </a>
             <?php endforeach; ?>
         </nav>
@@ -62,14 +62,14 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
     <?php endif; ?>
 
     <?php if (!$orders): ?>
-        <p class="muted"><?php
+        <p class="muted orders-empty"><?php
             if ($search !== '') echo 'No orders match “' . e($search) . '” here. <a class="text-link" href="' . e($listUrl(['status' => 'all', 'page' => ''])) . '">Search all orders</a>';
             elseif ($status === 'todo') echo 'Nothing to do right now. New orders appear here once Paystack confirms the payment.';
             else echo 'No orders with this status.';
         ?></p>
     <?php else: ?>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Orders table">
-            <table class="table">
+            <table class="table orders-table">
                 <thead>
                 <tr><th scope="col">Order</th><th scope="col">Customer &amp; delivery</th><th scope="col">Items</th><th scope="col">Total</th><th scope="col">Status</th></tr>
                 </thead>
@@ -81,8 +81,12 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
                             <span class="muted small"><?php echo date('j M Y, H:i', strtotime($o['order_date'])); ?></span><br>
                             <a href="<?php echo e($orderCtrl->trackingUrl($o, $ROOT_DIR)); ?>" class="text-link small">Tracking page<span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></a>
                         </td>
-                        <td>
-                            <?php echo e($o['customer_name']); ?><br>
+                        <td class="order-delivery">
+                            <?php // The rider looks for the delivery name; show who placed the order when it's someone else (a gift). ?>
+                            <?php echo e($o['delivery_name'] ?: $o['customer_name']); ?><br>
+                            <?php if ($o['delivery_name'] && mb_strtolower(trim($o['delivery_name'])) !== mb_strtolower(trim($o['customer_name']))): ?>
+                                <span class="muted small">Ordered by <?php echo e($o['customer_name']); ?></span><br>
+                            <?php endif; ?>
                             <span class="muted small"><?php echo e($o['delivery_phone']); ?> · <?php echo e($o['delivery_address']); ?>, <?php echo e($o['delivery_city']); ?></span>
                             <?php if ($o['delivery_zone']): ?><br><span class="small"><?php echo e($o['delivery_zone']); ?><?php if ($o['weekend_delivery']): ?> · <strong>Weekend</strong><?php endif; ?><?php if ($o['eta_from'] && !in_array($o['order_status'], ['delivered', 'cancelled'], true)): ?> · due <?php echo DeliveryController::formatWindow($o['eta_from'], $o['eta_to']); ?><?php endif; ?></span><?php endif; ?>
                         </td>
@@ -115,7 +119,7 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
                                 <?php endforeach; ?>
                             </ul>
                         </td>
-                        <td class="nowrap"><?php echo ghs($o['total']); ?><?php if ((float) $o['discount'] > 0): ?><br><span class="muted small"><?php echo ghs($o['discount']); ?> off · <?php echo e($o['discount_code']); ?></span><?php endif; ?></td>
+                        <td class="nowrap"><?php echo ghs($o['total']); ?><?php if ((float) $o['discount'] > 0): ?><span class="muted small order-discount"><?php echo ghs($o['discount']); ?> off · <?php echo e($o['discount_code']); ?></span><?php endif; ?></td>
                         <td>
                             <?php
                             $st = $o['order_status'];

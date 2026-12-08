@@ -60,22 +60,22 @@ $deliveryFee = $current ? (float) $current['fee'] + ($weekendOn && $current['wee
             <h2 class="section-title-sm">Delivery details</h2>
             <label class="field">
                 <span>Full name</span>
-                <input type="text" name="delivery_name" class="input" required autocomplete="name"
+                <input type="text" name="delivery_name" class="input" required maxlength="100" autocomplete="name"
                        value="<?php echo e($old['name'] ?? $customer['customer_name']); ?>">
             </label>
             <label class="field">
                 <span>Phone number (for the rider)</span>
-                <input type="tel" name="delivery_phone" class="input" required data-rule="phone" autocomplete="tel" placeholder="024 123 4567"
+                <input type="tel" name="delivery_phone" class="input" required maxlength="20" data-rule="phone" autocomplete="tel" placeholder="024 123 4567"
                        value="<?php echo e($old['phone'] ?? $customer['customer_contact']); ?>">
             </label>
             <label class="field">
                 <span>Address or landmark</span>
-                <input type="text" name="delivery_address" class="input" required autocomplete="street-address" placeholder="House number, street, nearest landmark"
+                <input type="text" name="delivery_address" class="input" required maxlength="255" autocomplete="street-address" placeholder="House number, street, nearest landmark"
                        value="<?php echo e($old['address'] ?? ''); ?>">
             </label>
             <label class="field">
                 <span>Town or city</span>
-                <input type="text" name="delivery_city" class="input" required autocomplete="address-level2"
+                <input type="text" name="delivery_city" class="input" required maxlength="60" autocomplete="address-level2"
                        value="<?php echo e($old['city'] ?? $customer['customer_city']); ?>">
             </label>
 
