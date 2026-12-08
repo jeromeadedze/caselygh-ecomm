@@ -380,7 +380,10 @@ body:has(.buy-bar:not([hidden])) .list-nudge { bottom: 5.5rem; }
   border: 0; border-radius: .5rem; background: transparent; color: var(--muted-foreground); cursor: pointer;
 }
 @media (hover: hover) { .list-nudge-close:hover { background: var(--muted); color: var(--foreground); } }
-@media (max-width: 639px) { .list-nudge { left: 1rem; right: 1rem; width: auto; } }
+@media (max-width: 639px) {
+  .list-nudge { left: 1rem; right: 1rem; width: auto; padding: .85rem .85rem .9rem; }
+  .list-nudge-text { display: none; } /* keep the card short on phones */
+}
 /* Leave room under the footer and when tabbing, so the tab never covers a link for good. */
 html:has(.studio-tab) { scroll-padding-bottom: 5.5rem; }
 body:has(.studio-tab) .site-footer { padding-bottom: 5.5rem; }

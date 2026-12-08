@@ -742,10 +742,10 @@
 
   const close = () => {
     card.classList.remove('is-shown');
-    setTimeout(() => { card.hidden = true; }, 200);
+    setTimeout(() => { if (!card.classList.contains('is-shown')) card.hidden = true; }, 200);
   };
   card.querySelector('[data-list-nudge-close]').addEventListener('click', () => {
-    if (!state.joined) save({ closedAt: Date.now() });
+    if (!state.joined) { state = { closedAt: Date.now() }; save(state); }
     close();
   });
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') card.querySelector('[data-list-nudge-close]').click(); });
@@ -787,14 +787,37 @@
     }
   });
 
-  setTimeout(() => {
-    // On a phone, don't stack it on top of the "Continue your design" tab or the buy bar.
-    const crowded = window.matchMedia('(max-width: 639px)').matches
-      && document.querySelector('.studio-tab, .buy-bar:not([hidden])');
-    if (crowded) return;
-    card.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-shown')));
-  }, 6000);
+  // Checked on every scroll and resize, not once, so it stays right if the screen
+  // changes size (a phone turned sideways, or a browser window made narrower).
+  // On a phone the card would cover the bottom of the first screen, where the page's
+  // main buttons sit, so there it only shows once the visitor has scrolled past that
+  // first screen, and tucks away again near the top. On a phone it also stays out of
+  // the way of the "Continue your design" tab and the buy bar.
+  const phoneMq = window.matchMedia('(max-width: 639px)');
+  let ready = false;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (!ready) return;
+    if (state.joined || state.closedAt) { stop(); return; }
+    const phone = phoneMq.matches;
+    const crowded = phone && document.querySelector('.studio-tab, .buy-bar:not([hidden])');
+    const want = !crowded && (!phone || window.scrollY > window.innerHeight * 0.6);
+    if (want && !card.classList.contains('is-shown')) {
+      card.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-shown')));
+    } else if (!want && card.classList.contains('is-shown')) {
+      close();
+    }
+  };
+  const onChange = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  const stop = () => {
+    window.removeEventListener('scroll', onChange);
+    window.removeEventListener('resize', onChange);
+  };
+  window.addEventListener('scroll', onChange, { passive: true });
+  window.addEventListener('resize', onChange);
+  setTimeout(() => { ready = true; update(); }, 6000);
 })();
 
 // Admin > Orders: the "More" menu closes when you click elsewhere or press Escape.

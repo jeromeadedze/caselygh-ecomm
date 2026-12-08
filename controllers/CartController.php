@@ -35,9 +35,20 @@ class CartController
         if ((int) $variant['stock'] < 1) {
             return ['success' => false, 'error' => 'Sold out for ' . $variant['model_name'] . '. Choose another phone or case.'];
         }
-        $qty = max(1, min((int) $qty, (int) $variant['stock'], 10));
+        $wanted = max(1, (int) $qty);
+        $qty = min($wanted, (int) $variant['stock'], 10);
         $ok = $this->cartModel->addVariant($cartKey, $customerId, $variant['variant_id'], $qty);
-        return $ok ? ['success' => true] : ['success' => false, 'error' => 'Could not add to cart. Try again.'];
+        if (!$ok) {
+            return ['success' => false, 'error' => 'Could not add to cart. Try again.'];
+        }
+        // Say so when fewer were added than asked for, so the cart isn't a surprise.
+        $note = null;
+        if ($qty < $wanted) {
+            $note = $qty === (int) $variant['stock']
+                ? "Only $qty left for " . $variant['model_name'] . ", so $qty added to your cart."
+                : "You can add up to 10 at a time, so 10 added to your cart.";
+        }
+        return ['success' => true, 'note' => $note];
     }
 
     public function addDesign($cartKey, $customerId, $designId)

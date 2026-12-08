@@ -119,6 +119,10 @@ class OrderController
         if (!in_array($status, self::STATUSES, true)) {
             return false;
         }
+        // Printing and delivery steps are only for orders Paystack has confirmed as paid.
+        if (in_array($status, self::STEPS, true) && !$this->orderModel->hasSuccessfulPayment($orderId)) {
+            return false;
+        }
         return $this->orderModel->updateStatus($orderId, $status);
     }
 

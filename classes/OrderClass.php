@@ -193,6 +193,11 @@ class OrderClass extends Database
         return $this->fetchOne("SELECT * FROM finals_payments WHERE reference = ?", [$reference]);
     }
 
+    public function hasSuccessfulPayment($orderId)
+    {
+        return (bool) $this->fetchOne("SELECT 1 FROM finals_payments WHERE order_id = ? AND status = 'success' LIMIT 1", [$orderId]);
+    }
+
     public function getPaymentForOrder($orderId)
     {
         return $this->fetchOne("SELECT * FROM finals_payments WHERE order_id = ? ORDER BY pay_id DESC LIMIT 1", [$orderId]);

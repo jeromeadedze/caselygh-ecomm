@@ -13,6 +13,8 @@ $status = $_POST['order_status'] ?? '';
 if ((new OrderController())->updateStatus((int) ($_POST['order_id'] ?? 0), $status)) {
     $_SESSION['success'] = "Order marked as " . strtolower(order_status_label($status)) . ".";
 } else {
-    $_SESSION['error'] = "Unable to save that status. Try again.";
+    $_SESSION['error'] = in_array($status, OrderController::STEPS, true)
+        ? "This order hasn't been paid yet, so it can't move to " . strtolower(order_status_label($status)) . ". Use Check payment first."
+        : "Unable to save that status. Try again.";
 }
 redirect_back('../views/admin/orders.php');

@@ -10,7 +10,7 @@ unset($_SESSION['signup_done'], $_SESSION['signup_error'], $_SESSION['signup_old
 // get in the way of a task, or for a logged-in customer who is already on the list.
 // js/main.js decides when it appears: from the second page of a visit, and not again for
 // two weeks once closed.
-$listNudge = !isset($admin_page) && !$signupDone
+$listNudge = !isset($admin_page) && !is_admin() && !$signupDone
     && !in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['design.php', 'checkout.php', 'login.php', 'register.php', 'order_confirmation.php'], true);
 if ($listNudge && is_logged_in()) {
     require_once __DIR__ . '/../../controllers/SubscriberController.php';

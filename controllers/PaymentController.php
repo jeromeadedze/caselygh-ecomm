@@ -125,10 +125,8 @@ class PaymentController
         $raw = curl_exec($ch);
         if ($raw === false) {
             error_log('Paystack request failed: ' . curl_error($ch));
-            curl_close($ch);
             return null;
         }
-        curl_close($ch);
         return json_decode($raw, true);
     }
 }
