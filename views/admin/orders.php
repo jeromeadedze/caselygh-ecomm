@@ -65,7 +65,7 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
         <p class="muted orders-empty"><?php
             if ($search !== '') echo 'No orders match “' . e($search) . '” here. <a class="text-link" href="' . e($listUrl(['status' => 'all', 'page' => ''])) . '">Search all orders</a>';
             elseif ($status === 'todo') echo 'Nothing to do right now. New orders appear here once Paystack confirms the payment.';
-            else echo 'No orders with this status.';
+            else echo 'No orders with this status. <a class="text-link" href="' . e($listUrl(['status' => 'all', 'page' => ''])) . '">See all orders</a>';
         ?></p>
     <?php else: ?>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Orders table">
@@ -84,7 +84,9 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
                         <td class="order-delivery">
                             <?php // The rider looks for the delivery name; show who placed the order when it's someone else (a gift). ?>
                             <?php echo e($o['delivery_name'] ?: $o['customer_name']); ?><br>
-                            <?php if ($o['delivery_name'] && mb_strtolower(trim($o['delivery_name'])) !== mb_strtolower(trim($o['customer_name']))): ?>
+                            <?php $dn = mb_strtolower(trim((string) $o['delivery_name'])); $cn = mb_strtolower(trim((string) $o['customer_name'])); ?>
+                            <?php // Skip it when one name is just a longer form of the other ("Kwabena" and "Kwabena Mensah"). ?>
+                            <?php if ($dn !== '' && !str_starts_with($dn, $cn) && !str_starts_with($cn, $dn)): ?>
                                 <span class="muted small">Ordered by <?php echo e($o['customer_name']); ?></span><br>
                             <?php endif; ?>
                             <span class="muted small"><?php echo e($o['delivery_phone']); ?> · <?php echo e($o['delivery_address']); ?>, <?php echo e($o['delivery_city']); ?></span>
@@ -107,11 +109,12 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
                                             <?php if ($parts): ?><span class="order-item-spec"><?php echo e(implode(' · ', $parts)); ?></span><?php endif; ?>
                                             <?php if ($item['design_id']): ?>
                                                 <span class="order-item-links">
-                                                    <a href="<?php echo $ROOT_DIR; ?>/actions/design_image_action.php?id=<?php echo (int) $item['design_id']; ?>&amp;download=1" class="text-link">Print file</a>
+                                                    <a href="<?php echo $ROOT_DIR; ?>/actions/design_image_action.php?id=<?php echo (int) $item['design_id']; ?>&amp;download=1" class="text-link">Print file<span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></a>
                                                     <?php $nSources = count(CustomDesignController::sourceList($item)); ?>
-                                                    <?php if ($nSources === 1): ?><a href="<?php echo $ROOT_DIR; ?>/actions/design_image_action.php?id=<?php echo (int) $item['design_id']; ?>&amp;source=1&amp;download=1" class="text-link">Original photo</a>
-                                                    <?php elseif ($nSources > 1): ?><a href="designs.php?status=<?php echo e($item['design_status']); ?>#design-<?php echo (int) $item['design_id']; ?>" class="text-link"><?php echo $nSources; ?> original photos</a><?php endif; ?>
-                                                    <a href="designs.php?status=<?php echo e($item['design_status']); ?>" class="text-link">Design <?php echo e($item['design_status']); ?></a>
+                                                    <?php if ($nSources === 1): ?><a href="<?php echo $ROOT_DIR; ?>/actions/design_image_action.php?id=<?php echo (int) $item['design_id']; ?>&amp;source=1&amp;download=1" class="text-link">Original photo<span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></a>
+                                                    <?php elseif ($nSources > 1): ?><a href="designs.php?status=<?php echo e($item['design_status']); ?>#design-<?php echo (int) $item['design_id']; ?>" class="text-link"><?php echo $nSources; ?> original photos<span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></a><?php endif; ?>
+                                                    <a href="designs.php?status=<?php echo e($item['design_status']); ?>" class="text-link">Open design<span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></a>
+                                                    <span class="muted">Design <?php echo e($item['design_status']); ?></span>
                                                 </span>
                                             <?php endif; ?>
                                         </span>

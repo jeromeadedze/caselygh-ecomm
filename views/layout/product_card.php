@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../controllers/ProductController.php';
 // One product tile. Expects $product (a row from ProductController) and $ROOT_DIR.
 ?>
 <a href="<?php echo $ROOT_DIR; ?>/views/single_product.php?slug=<?php echo urlencode($product['product_slug']); ?>" class="product-card" data-case-id="<?php echo (int) $product['product_id']; ?>">
@@ -12,7 +13,9 @@
     <div class="product-card-body">
         <div class="product-card-text">
             <p class="product-card-title case-name"><?php echo e($product['product_title']); ?></p>
-            <p class="product-card-meta"><?php echo e($product['collection_name']); ?></p>
+            <?php if (!in_array($product['collection_slug'] ?? '', ProductController::HIDDEN_COLLECTIONS, true)): ?>
+                <p class="product-card-meta"><?php echo e($product['collection_name']); ?></p>
+            <?php endif; ?>
         </div>
         <p class="product-card-price"><?php echo ghs(price_for($product['product_price'], ($product['collection_slug'] ?? '') === 'tough' ? 'Tough' : 'Standard')); ?></p>
     </div>

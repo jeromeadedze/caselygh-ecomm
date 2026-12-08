@@ -296,6 +296,40 @@ main:focus { outline: none; }
   @container (max-width: 44rem) { .hero-copy .hero-proof { display: none; } }
 }
 
+/* ---------- Hero strip (views/layout/hero_strip.php) ----------
+   Headline centred, a row of cases underneath that drifts sideways. Together they fill the
+   first screen below the header (4.5rem), so the button and the cases both show on arrival.
+   These come after the ring rules above and override the parts the ring needed. */
+/* Phones keep the ring with the text under it (the ring rules above); the row starts at 640px. */
+.hero .hero-copy { position: static; }
+@media (max-width: 639px) {
+  .hero-wide-only { display: none; }
+  .hero .hero-copy { margin-top: .5rem; }
+  .hero .hero-copy h1 { font-size: 2.25rem; }
+}
+@media (min-width: 640px) {
+  .hero-phone-only { display: none; }
+  .hero { display: flex; flex-direction: column; justify-content: safe center; gap: clamp(1rem, 4svh, 3rem); min-height: calc(100svh - 4.5rem); padding-block: clamp(1rem, 4svh, 2.5rem) 0; overflow: hidden; }
+  .hero .hero-script { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+  .hero .hero-copy h1 { font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1.1; max-width: none; margin-top: .5rem; }
+  .hero .hero-copy .hero-sub { font-size: 1.0625rem; line-height: 1.55; max-width: 26rem; margin-top: 1rem; }
+  .hero .hero-actions { margin-top: 1.5rem; }
+  .hero .hero-copy .hero-proof { display: block; margin-top: 1rem; }
+}
+.hero-strip { overflow: hidden; padding-block: .5rem 1.75rem; }
+/* The end padding matches the gap, so moving left by half the track lands on the second copy exactly. */
+.hero-strip-track { display: flex; gap: 1.25rem; padding-inline-end: 1.25rem; width: max-content; }
+.hero-strip-case { flex: none; width: clamp(5rem, min(8.5vw, 15svh), 7.5rem); filter: drop-shadow(0 1px 2px oklch(0 0 0 / 0.12)); }
+.hero-strip-case svg { display: block; width: 100%; height: auto; }
+.hero-strip-case:nth-child(odd) { translate: 0 1.25rem; rotate: -4deg; }
+.hero-strip-case:nth-child(even) { rotate: 4deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-strip-track { animation: hero-drift 80s linear infinite; }
+  .hero-strip-case { animation: hero-case-in .7s var(--ease-settle) both; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-strip-case { animation: hero-case-fade .4s ease both; } }
+@keyframes hero-drift { to { transform: translateX(-50%); } }
+
 /* ---------- Home: how it works ---------- */
 .how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .how-step { display: grid; gap: .5rem; align-content: start; padding: 1.5rem; border-radius: 1.5rem; color: var(--plum); }
@@ -312,8 +346,19 @@ main:focus { outline: none; }
 .benefits-case:nth-child(2) { position: relative; z-index: 1; transform: translateY(-6%); }
 .benefits-case:nth-child(3) { transform: rotate(9deg) translateX(-12%); }
 .benefit-list { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1.5rem; }
-.benefit-title { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.55; font-weight: 700; letter-spacing: 0; }
+.benefit-title { margin: 0; font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.55; font-weight: 700; letter-spacing: 0; }
 @media (min-width: 768px) { .benefits { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; } }
+/* The why, right under the three steps. On wider screens the steps and this block are sized
+   to fit one screen together: smaller cases, tighter list, less space above. */
+.how-benefits { margin-top: 2.5rem; }
+@media (min-width: 768px) {
+  #how .how-step { padding: 1.25rem 1.5rem; }
+  .how-benefits { margin-top: 1.5rem; gap: 3rem; }
+  .how-benefits .benefits-visual { padding-block: .5rem; }
+  .how-benefits .benefits-case { width: min(30%, 8.5rem); }
+  .how-benefits .section-title { margin-bottom: 1rem; }
+  .how-benefits .benefit-list { gap: .75rem; margin-bottom: 1.25rem; }
+}
 
 /* ---------- Home: tagline ---------- */
 .tagline { padding-block: 6rem 2rem; }
@@ -1368,7 +1413,7 @@ details.order-details ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: .
 .order-now { display: flex; flex-wrap: wrap; gap: .375rem; margin: 0; }
 .status-late { background: color-mix(in oklab, var(--destructive) 15%, white); color: var(--destructive-text); }
 .order-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 0; padding: 0; list-style: none; max-width: 11rem; }
-.order-steps li { height: 5px; border-radius: 999px; background: var(--muted); }
+.order-steps li { height: 5px; border-radius: 999px; background: oklch(0.66 0 0); } /* 3:1 against the card, so unfinished steps still show */
 .order-steps li.is-done, .order-steps li.is-current { background: var(--foreground); }
 .order-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; }
 .order-actions .btn { white-space: nowrap; }

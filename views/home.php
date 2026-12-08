@@ -12,7 +12,6 @@ require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/DeliveryController.php';
 
 $productCtrl = new ProductController();
-$collections = $productCtrl->getCollections();
 $bestSellers = $productCtrl->getFeaturedProducts(4);
 $lowestPrice = $productCtrl->getLowestPrice();
 $modelsByBrand = $productCtrl->getModelsByBrand();
@@ -31,7 +30,6 @@ $steps = [
 
 $benefits = [
     ['See it before you pay', 'The live preview uses your phone\'s own camera layout. Move, resize and rotate your photo and text until it looks right.'],
-    ['Up to 36 photos on one case', 'Use one favourite photo, or fill a 2 × 6, 3 × 7 or 4 × 9 collage.'],
     ['Slim or extra protection', 'Standard is slim and light for every day. Tough adds double layer drop protection for ' . ghs(TOUGH_EXTRA) . ' more.'],
     ['Save it and finish later', 'Not ready yet? Log in and keep your design as a draft in your account.'],
 ];
@@ -66,19 +64,20 @@ $faqSchema = [
 ];
 ?>
 
-<section class="container hero">
-    <div class="hero-media">
-        <?php include __DIR__ . '/layout/hero_ring.php'; ?>
-        <div class="hero-copy">
-            <span class="script hero-script">Custom cases</span>
-            <h1>A phone case<br>made just for you</h1>
-            <p class="hero-sub"><?php if ($lowestPrice !== null): ?>Ready-made designs from <?php echo ghs($lowestPrice); ?>, or customize your own from <?php echo ghs(CUSTOM_CASE_PRICE); ?>.<?php else: ?>Customize your own case from <?php echo ghs(CUSTOM_CASE_PRICE); ?>.<?php endif; ?></p>
-            <div class="hero-actions">
-                <a href="#shop" class="btn btn-primary">Shop our designs</a>
-            </div>
-            <p class="hero-proof"><a href="https://www.instagram.com/casely.gh/" target="_blank" rel="noopener">2,300+ followers on Instagram<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+<section class="hero">
+    <?php // Phones: the ring of cases above the text. Larger screens: a row of cases below it. ?>
+    <div class="container hero-media hero-phone-only"><?php include __DIR__ . '/layout/hero_ring.php'; ?></div>
+    <div class="container hero-copy">
+        <span class="script hero-script">Custom cases</span>
+        <h1>A phone case<br> made just for you</h1>
+        <p class="hero-sub"><?php if ($lowestPrice !== null): ?>Ready-made designs from <?php echo ghs($lowestPrice); ?>, or customize your own from <?php echo ghs(CUSTOM_CASE_PRICE); ?>.<?php else: ?>Customize your own case from <?php echo ghs(CUSTOM_CASE_PRICE); ?>.<?php endif; ?></p>
+        <div class="hero-actions">
+            <a href="#shop" class="btn btn-primary">Shop our designs</a>
+            <a href="<?php echo $designUrl; ?>" class="btn btn-outline hero-wide-only">Design your own</a>
         </div>
+        <p class="hero-proof"><a href="https://www.instagram.com/casely.gh/" target="_blank" rel="noopener">2,300+ followers on Instagram<span class="visually-hidden"> (opens in a new tab)</span></a></p>
     </div>
+    <div class="hero-wide-only"><?php include __DIR__ . '/layout/hero_strip.php'; ?></div>
 </section>
 
 <section class="container section" id="shop" data-reveal>
@@ -110,14 +109,6 @@ $faqSchema = [
         <?php endforeach; ?>
     </div>
 
-    <h2 class="section-title-sm shop-collections">Shop by collection</h2>
-    <div class="collection-grid">
-        <?php foreach ($collections as $c): ?>
-            <a href="<?php echo $ROOT_DIR; ?>/views/shop.php?collection=<?php echo urlencode($c['collection_slug']); ?>" class="collection-tile tone-<?php echo e($c['collection_tone']); ?>">
-                <span><?php echo e($c['collection_name']); ?></span>
-            </a>
-        <?php endforeach; ?>
-    </div>
 </section>
 
 <section class="container section" id="how" data-reveal>
@@ -131,6 +122,25 @@ $faqSchema = [
             </li>
         <?php endforeach; ?>
     </ol>
+    <div class="benefits how-benefits">
+        <div class="benefits-visual" aria-hidden="true">
+            <?php foreach ([0, 9, 2] as $n => $caseIndex): ?>
+                <div class="benefits-case"><?php echo casely_case_svg($heroCases[$caseIndex], 400 + $n); ?></div>
+            <?php endforeach; ?>
+        </div>
+        <div>
+            <h3 class="section-title">Yours from the first photo to the final print</h3>
+            <ul class="benefit-list">
+                <?php foreach ($benefits as [$title, $text]): ?>
+                    <li>
+                        <h4 class="benefit-title"><?php echo e($title); ?></h4>
+                        <p class="muted"><?php echo e($text); ?></p>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <a href="<?php echo $designUrl; ?>" class="btn btn-primary">Design your case</a>
+        </div>
+    </div>
 </section>
 
 <?php
@@ -167,26 +177,6 @@ require __DIR__ . '/layout/ig_posts.php';
     <div class="ig-reward">
         <p><span class="script ig-reward-script">#CaselyCommunity</span> Post a photo of your Casely case. Once approved, you get a discount code for your next one.</p>
         <a href="<?php echo $ROOT_DIR; ?>/views/community.php" class="btn btn-dark btn-sm">Share yours</a>
-    </div>
-</section>
-
-<section class="container section benefits" data-reveal>
-    <div class="benefits-visual" aria-hidden="true">
-        <?php foreach ([0, 9, 2] as $n => $caseIndex): ?>
-            <div class="benefits-case"><?php echo casely_case_svg($heroCases[$caseIndex], 100 + $n); ?></div>
-        <?php endforeach; ?>
-    </div>
-    <div>
-        <h2 class="section-title">Yours from the first photo to the final print</h2>
-        <ul class="benefit-list">
-            <?php foreach ($benefits as [$title, $text]): ?>
-                <li>
-                    <h3 class="benefit-title"><?php echo e($title); ?></h3>
-                    <p class="muted"><?php echo e($text); ?></p>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-        <a href="<?php echo $designUrl; ?>" class="btn btn-primary">Design your case</a>
     </div>
 </section>
 

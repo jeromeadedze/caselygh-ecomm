@@ -23,6 +23,15 @@ class ProductController
         return $this->productModel->getCollections();
     }
 
+    // Collections not shown as tiles on the home page or as shop filters.
+    // They still exist (admin can use them, and Tough cases keep their Tough price).
+    const HIDDEN_COLLECTIONS = ['grab-n-go', 'tough'];
+
+    public function getShopCollections()
+    {
+        return array_values(array_filter($this->getCollections(), fn($c) => !in_array($c['collection_slug'], self::HIDDEN_COLLECTIONS, true)));
+    }
+
     public function getCollectionBySlug($slug)
     {
         return $this->productModel->getCollectionBySlug($slug);

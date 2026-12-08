@@ -827,7 +827,9 @@
     openMenus().forEach((d) => { if (!d.contains(e.target)) d.open = false; });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    // While a confirm box is open, Escape belongs to it: closing the menu too would
+    // hide the button that focus returns to.
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     openMenus().forEach((d) => { d.open = false; d.querySelector('summary').focus(); });
   });
 })();

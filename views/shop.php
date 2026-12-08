@@ -6,7 +6,7 @@ require_once __DIR__ . '/layout/header.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 
 $productCtrl = new ProductController();
-$collections = $productCtrl->getCollections();
+$collections = $productCtrl->getShopCollections();
 $modelsByBrand = $productCtrl->getModelsByBrand();
 
 // The phone comes from the URL, or else from the phone they chose before.
