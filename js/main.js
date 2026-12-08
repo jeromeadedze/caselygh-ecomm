@@ -350,7 +350,9 @@
   // Sections rise into place once as they enter the screen. The class is added
   // from here, so without JavaScript everything is simply visible.
   // Marketing sections slide into place piece by piece as you scroll, once.
-  const REVEAL_PIECES = '.section-title, .section-title-sm, .ig-head, .phone-finder, .product-card, .collection-tile, .how-step, .ig-strip li, .ig-reward, .benefits-visual, .benefit-list li, .benefits .btn, .faq-item, .final-cta, .customer-photos li, .collab-card, .collab-invite, .customer-review';
+  // The Instagram row reveals as one piece: it scrolls sideways on phones, so photos off to the side
+  // would never be seen by the observer and would stay invisible.
+  const REVEAL_PIECES = '.section-title, .section-title-sm, .ig-head, .phone-finder, .product-card, .collection-tile, .how-step, .ig-strip, .ig-reward, .benefits-visual, .benefit-list li, .benefits .btn, .faq-item, .final-cta, .customer-photos li, .collab-card, .collab-invite, .customer-review';
   const revealSections = document.querySelectorAll('[data-reveal]');
   if (revealSections.length && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('js-reveal');

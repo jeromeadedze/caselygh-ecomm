@@ -348,16 +348,30 @@ main:focus { outline: none; }
 .benefit-list { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1.5rem; }
 .benefit-title { margin: 0; font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.55; font-weight: 700; letter-spacing: 0; }
 @media (min-width: 768px) { .benefits { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; } }
-/* The why, right under the three steps. On wider screens the steps and this block are sized
-   to fit one screen together: smaller cases, tighter list, less space above. */
-.how-benefits { margin-top: 2.5rem; }
-@media (min-width: 768px) {
-  #how .how-step { padding: 1.25rem 1.5rem; }
-  .how-benefits { margin-top: 1.5rem; gap: 3rem; }
-  .how-benefits .benefits-visual { padding-block: .5rem; }
-  .how-benefits .benefits-case { width: min(30%, 8.5rem); }
-  .how-benefits .section-title { margin-bottom: 1rem; }
-  .how-benefits .benefit-list { gap: .75rem; margin-bottom: 1.25rem; }
+/* Three steps beside the cases. The list is ordered, so screen readers already say 1, 2, 3;
+   the visible number is decoration. */
+.how-list .benefit-title { display: flex; align-items: center; gap: .625rem; }
+.how-list-number { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--primary-strong); color: var(--primary-foreground); font-family: var(--font-display); font-size: .9375rem; font-weight: 800; line-height: 1; }
+.how-list p { padding-inline-start: 2.375rem; }
+/* The facts row: four short points under a thin line. */
+.how-facts { list-style: none; margin: 2.5rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--border); display: grid; gap: 1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.how-facts li { display: grid; gap: .125rem; }
+.how-facts strong { font-weight: 700; }
+.how-facts .muted { font-size: .9375rem; }
+/* Arriving from Customize (7rem below the top, see scroll-padding-top), this section fills
+   the rest of the screen, so the next one starts below the fold on phones and desktops alike. */
+#how { display: flex; flex-direction: column; justify-content: safe center; min-height: calc(100svh - 7rem); }
+/* Phones: smaller cases, and no facts row, so the steps and the button fit on one screen. */
+@media (max-width: 767px) {
+  .how-facts { display: none; }
+  .how-benefits { gap: 1rem; }
+  /* Cases sized by screen height too, so short phones still fit the button. */
+  .how-benefits .benefits-visual { padding-block: .75rem 0; }
+  .how-benefits .benefits-case { width: min(24%, 10svh); }
+  #how .section-title { font-size: 1.5rem; margin-bottom: .875rem; }
+  .how-list { gap: .75rem; margin-bottom: 1.25rem; }
+  .how-list .benefit-title { font-size: 1rem; }
+  .how-list p { font-size: .9375rem; line-height: 1.45; }
 }
 
 /* ---------- Home: tagline ---------- */
@@ -511,11 +525,14 @@ body:has(.studio-tab) .site-footer { padding-bottom: 5.5rem; }
 
 /* Home: Instagram community strip */
 .ig-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+.ig-head-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.community-actions { justify-content: flex-start; margin-top: 1.25rem; }
 .ig-title { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
 .ig-strip {
   list-style: none; margin: 0; padding: 0 0 .5rem;
   display: grid; grid-auto-flow: column; grid-auto-columns: 68%; gap: 1rem;
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  overflow-x: auto; overflow-y: hidden; /* sideways only, so up/down swipes always scroll the page */
+  overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
 }
 .ig-strip::-webkit-scrollbar { display: none; }
 .ig-strip li { scroll-snap-align: start; }
@@ -533,6 +550,7 @@ body:has(.studio-tab) .site-footer { padding-bottom: 5.5rem; }
 }
 .ig-reward p { flex: 1 1 22rem; color: var(--secondary-foreground); }
 .ig-reward-script { font-size: 1.6rem; line-height: 1; margin-right: .35rem; }
+.ig-intro { max-width: 40rem; }
 @media (min-width: 640px) { .ig-strip { grid-auto-columns: 40%; } }
 @media (min-width: 1024px) { .ig-strip { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; } }
 
@@ -1137,19 +1155,6 @@ select.input {
 .case-preview.is-drop { outline: 3px dashed var(--primary); outline-offset: 4px; }
 
 /* Red bar: tap the phone or case type to change it */
-.studio-summary-text p:has(.summary-change) { overflow: visible; }
-.summary-change {
-  position: relative; display: inline-flex; align-items: baseline; gap: .5rem; max-width: 100%; min-width: 0;
-  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
-}
-.summary-change::before { content: ""; position: absolute; inset: -.3rem -.375rem; } /* a bigger tap target */
-.summary-change-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.studio-summary-model .summary-change-value { overflow: visible; }
-.summary-change-hint {
-  flex: none; font-family: var(--font-body); font-size: .75rem; font-weight: 500; letter-spacing: 0;
-  text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: .2em;
-}
-@media (hover: hover) { .summary-change:hover .summary-change-hint { text-decoration-thickness: 2px; } }
 .step-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; font-weight: 700; }
 .step-arrow { display: grid; place-items: center; width: 6rem; height: 3.5rem; border-radius: 999px; border: 2px solid var(--ink); background: none; }
 .step-arrow:disabled { opacity: .2; cursor: not-allowed; }
@@ -1296,13 +1301,7 @@ select.input {
   /* Red bar: one line for the phone (tap it to change), one for the price, then Save and Add. */
   .studio-summary { grid-area: bar; position: static; border-radius: 0; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px)); }
   .studio-summary-text > p:nth-child(2) { display: none; } /* case type lives in the Case tab */
-  .studio-summary-model .summary-change-value { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .summary-change { align-items: center; gap: .375rem; }
-  .summary-change-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .summary-change::after {
-    content: ""; flex: none; width: .4em; height: .4em; margin-top: -.2em;
-    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg;
-  }
+  .studio-summary-model { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .case-empty { padding: .375rem; }
   .case-empty-card { padding: .5rem .625rem; }
   .case-empty-title { font-size: .875rem; }

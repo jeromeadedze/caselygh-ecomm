@@ -22,16 +22,18 @@ foreach ($modelsByBrand as $models) {
     $modelNames = array_merge($modelNames, array_column($models, 'model_name'));
 }
 
+// Short facts under the steps, so the section answers price and protection questions too.
+$howFacts = [
+    ['From ' . ghs(CUSTOM_CASE_PRICE), 'for a custom Standard case'],
+    ['See it before you pay', 'live preview on your exact phone'],
+    ['Tough for ' . ghs(TOUGH_EXTRA) . ' more', 'double layer drop protection'],
+    ['Save it and finish later', 'drafts stay in your account'],
+];
+
 $steps = [
     ['Pick your phone', 'Choose your exact model, then a Standard or Tough case.'],
     ['Make it yours', 'Add your photos, pick a layout and filter, then type your name right on the case.'],
     ['We print and deliver', 'Pay with MoMo or card. Our team checks your design before printing, then delivers it within Ghana.'],
-];
-
-$benefits = [
-    ['See it before you pay', 'The live preview uses your phone\'s own camera layout. Move, resize and rotate your photo and text until it looks right.'],
-    ['Slim or extra protection', 'Standard is slim and light for every day. Tough adds double layer drop protection for ' . ghs(TOUGH_EXTRA) . ' more.'],
-    ['Save it and finish later', 'Not ready yet? Log in and keep your design as a draft in your account.'],
 ];
 
 // Every answer comes from the shop's settings or its published policies.
@@ -73,7 +75,7 @@ $faqSchema = [
         <p class="hero-sub"><?php if ($lowestPrice !== null): ?>Ready-made designs from <?php echo ghs($lowestPrice); ?>, or customize your own from <?php echo ghs(CUSTOM_CASE_PRICE); ?>.<?php else: ?>Customize your own case from <?php echo ghs(CUSTOM_CASE_PRICE); ?>.<?php endif; ?></p>
         <div class="hero-actions">
             <a href="#shop" class="btn btn-primary">Shop our designs</a>
-            <a href="<?php echo $designUrl; ?>" class="btn btn-outline hero-wide-only">Design your own</a>
+            <a href="<?php echo $designUrl; ?>" class="btn btn-outline">Design your own</a>
         </div>
         <p class="hero-proof"><a href="https://www.instagram.com/casely.gh/" target="_blank" rel="noopener">2,300+ followers on Instagram<span class="visually-hidden"> (opens in a new tab)</span></a></p>
     </div>
@@ -112,16 +114,6 @@ $faqSchema = [
 </section>
 
 <section class="container section" id="how" data-reveal>
-    <h2 class="section-title center">Three steps to your own case</h2>
-    <ol class="how-steps">
-        <?php foreach ($steps as $i => [$title, $text]): ?>
-            <li class="how-step tone-<?php echo ['pink', 'lilac', 'butter'][$i]; ?>">
-                <span class="how-number" aria-hidden="true"><?php echo $i + 1; ?></span>
-                <h3 class="how-title"><?php echo e($title); ?></h3>
-                <p><?php echo e($text); ?></p>
-            </li>
-        <?php endforeach; ?>
-    </ol>
     <div class="benefits how-benefits">
         <div class="benefits-visual" aria-hidden="true">
             <?php foreach ([0, 9, 2] as $n => $caseIndex): ?>
@@ -129,34 +121,42 @@ $faqSchema = [
             <?php endforeach; ?>
         </div>
         <div>
-            <h3 class="section-title">Yours from the first photo to the final print</h3>
-            <ul class="benefit-list">
-                <?php foreach ($benefits as [$title, $text]): ?>
+            <h2 class="section-title">Three steps to your own case</h2>
+            <ol class="benefit-list how-list">
+                <?php foreach ($steps as $i => [$title, $text]): ?>
                     <li>
-                        <h4 class="benefit-title"><?php echo e($title); ?></h4>
+                        <h3 class="benefit-title"><span class="how-list-number" aria-hidden="true"><?php echo $i + 1; ?></span><?php echo e($title); ?></h3>
                         <p class="muted"><?php echo e($text); ?></p>
                     </li>
                 <?php endforeach; ?>
-            </ul>
+            </ol>
             <a href="<?php echo $designUrl; ?>" class="btn btn-primary">Design your case</a>
         </div>
     </div>
+    <ul class="how-facts">
+        <?php foreach ($howFacts as [$title, $text]): ?>
+            <li><strong><?php echo e($title); ?></strong><span class="muted"><?php echo e($text); ?></span></li>
+        <?php endforeach; ?>
+    </ul>
 </section>
 
 <?php
 // Instagram strip. The posts are listed in layout/ig_posts.php.
 require __DIR__ . '/layout/ig_posts.php';
 ?>
-<section class="container section ig-community" data-reveal aria-labelledby="ig-title">
+<section class="container section ig-community" id="community" data-reveal aria-labelledby="ig-title">
     <div class="ig-head">
         <div>
             <h2 class="section-title ig-title" id="ig-title">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
                 Casely Community
             </h2>
-            <p class="muted">Real customers, real cases. Tag <a href="<?php echo $igUrl; ?>" class="text-link" target="_blank" rel="noopener">@casely.gh</a> to be featured.</p>
+            <p class="muted ig-intro"><span class="script ig-reward-script">#CaselyCommunity</span> Upload a photo of your Casely case right here on our site. Once we approve it, you get a discount code for your next one.</p>
         </div>
-        <a href="<?php echo $igUrl; ?>" class="btn btn-outline btn-sm" target="_blank" rel="noopener">Follow @casely.gh<span class="visually-hidden"> on Instagram (opens in a new tab)</span></a>
+        <div class="ig-head-actions">
+            <a href="<?php echo $ROOT_DIR; ?>/views/community.php#share" class="btn btn-primary btn-sm">Upload your photo</a>
+            <a href="<?php echo $ROOT_DIR; ?>/views/community.php" class="btn btn-outline btn-sm">See the community</a>
+        </div>
     </div>
 
     <ul class="ig-strip">
@@ -174,10 +174,6 @@ require __DIR__ . '/layout/ig_posts.php';
         <?php endforeach; ?>
     </ul>
 
-    <div class="ig-reward">
-        <p><span class="script ig-reward-script">#CaselyCommunity</span> Post a photo of your Casely case. Once approved, you get a discount code for your next one.</p>
-        <a href="<?php echo $ROOT_DIR; ?>/views/community.php" class="btn btn-dark btn-sm">Share yours</a>
-    </div>
 </section>
 
 <section class="container tagline">

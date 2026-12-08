@@ -21,7 +21,7 @@ $active_nav = $active_nav ?? '';
 $navLinks = [
     'shop' => ['Shop', $ROOT_DIR . '/views/shop.php'],
     'design' => ['Customize', $ROOT_DIR . '/index.php#how'], // the three steps on the home page, which lead into the studio
-    'community' => ['Community', $ROOT_DIR . '/views/community.php'],
+    'community' => ['Community', $ROOT_DIR . '/index.php#community'], // the Casely Community strip on the home page
 ];
 ?>
 <!DOCTYPE html>

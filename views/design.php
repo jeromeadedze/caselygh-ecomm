@@ -162,8 +162,8 @@ define('MAX_STUDIO_PHOTOS', 36);
     <aside class="studio-panel">
         <div class="studio-summary">
             <div class="studio-summary-text">
-                <p class="studio-summary-model"><button type="button" class="summary-change" data-goto-step="0"><span class="summary-change-value" data-summary-model>iPhone</span> <span class="summary-change-hint">Change<span class="visually-hidden"> phone</span></span></button></p>
-                <p><button type="button" class="summary-change" data-goto-step="1"><span class="summary-change-value" data-summary-type>Standard case</span> <span class="summary-change-hint">Change<span class="visually-hidden"> case</span></span></button></p>
+                <p class="studio-summary-model" data-summary-model>iPhone</p>
+                <p data-summary-type>Standard case</p>
                 <p data-summary-price><?php echo ghs(CUSTOM_CASE_PRICE); ?></p>
             </div>
             <div class="studio-summary-actions">

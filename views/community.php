@@ -37,12 +37,16 @@ $products = is_logged_in() ? (new ProductController())->getProducts() : [];
     <span class="script script-lg">#CaselyCommunity</span>
     <h1 class="display-lg">Real cases, real people</h1>
     <p class="muted lead">See our customers' cases, the brands we've worked with and what buyers say about us.</p>
+    <div class="hero-actions community-actions">
+        <a href="#share" class="btn btn-primary">Upload your case photo</a>
+        <span class="muted small">Approved photos earn a discount code.</span>
+    </div>
     <nav class="chip-row" aria-label="On this page">
         <a href="#customers" class="chip">Customers</a>
+        <a href="#share" class="chip">Share your case</a>
         <a href="#collabs" class="chip">Collabs</a>
         <a href="#lets-collab" class="chip">Let's collab</a>
         <a href="#reviews" class="chip">Reviews</a>
-        <a href="#share" class="chip">Share your case</a>
     </nav>
 
     <section class="section" id="customers" data-reveal>
@@ -81,6 +85,47 @@ $products = is_logged_in() ? (new ProductController())->getProducts() : [];
                     </figure>
                 <?php endforeach; ?>
             </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="section form-card post-form" id="share">
+        <h2 class="section-title">Share your case</h2>
+        <p class="muted">Upload a photo of your Casely case. Once we approve it, your discount code for your next case appears in <a href="<?php echo $ROOT_DIR; ?>/views/account.php" class="text-link">your account</a>.</p>
+        <?php if (is_logged_in()): ?>
+            <form action="<?php echo $ROOT_DIR; ?>/actions/community_post_action.php" method="POST" enctype="multipart/form-data" class="stack" data-pending="Sending…">
+                <?php echo csrf_field(); ?>
+                <label class="field">
+                    <span>Photo of your Casely case</span>
+                    <input type="file" name="post_image" accept="image/jpeg,image/png,image/webp" class="input" required>
+                </label>
+                <div class="two-col">
+                    <label class="field">
+                        <span>Which case is it? (optional)</span>
+                        <select name="product_id" class="input">
+                            <option value="">A custom case / not listed</option>
+                            <?php foreach ($products as $p): ?>
+                                <option value="<?php echo (int) $p['product_id']; ?>"><?php echo e($p['product_title']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Instagram handle (optional)</span>
+                        <input type="text" name="handle" class="input" maxlength="40" placeholder="@yourname">
+                    </label>
+                </div>
+                <label class="field">
+                    <span>Caption (optional)</span>
+                    <input type="text" name="caption" class="input" maxlength="150">
+                </label>
+                <label class="consent">
+                    <input type="checkbox" name="consent" value="1" required>
+                    <span>I took this photo, everyone in it agrees to it being shared, and Casely may show it on the website.</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Submit for approval</button>
+            </form>
+        <?php else: ?>
+            <p><a href="<?php echo $ROOT_DIR; ?>/views/login.php?next=share" class="btn btn-primary">Log in to upload your photo</a></p>
+            <p class="muted small">No account yet? <a href="<?php echo $ROOT_DIR; ?>/views/register.php" class="text-link">Create one</a>, then come back here.</p>
         <?php endif; ?>
     </section>
 
@@ -130,45 +175,6 @@ $products = is_logged_in() ? (new ProductController())->getProducts() : [];
         <?php endif; ?>
     </section>
 
-    <section class="section form-card post-form" id="share">
-        <h2 class="section-title">Share your case</h2>
-        <p class="muted">Approved photos earn a discount code for your next case.</p>
-        <?php if (is_logged_in()): ?>
-            <form action="<?php echo $ROOT_DIR; ?>/actions/community_post_action.php" method="POST" enctype="multipart/form-data" class="stack" data-pending="Sending…">
-                <?php echo csrf_field(); ?>
-                <label class="field">
-                    <span>Photo of your Casely case</span>
-                    <input type="file" name="post_image" accept="image/jpeg,image/png,image/webp" class="input" required>
-                </label>
-                <div class="two-col">
-                    <label class="field">
-                        <span>Which case is it? (optional)</span>
-                        <select name="product_id" class="input">
-                            <option value="">A custom case / not listed</option>
-                            <?php foreach ($products as $p): ?>
-                                <option value="<?php echo (int) $p['product_id']; ?>"><?php echo e($p['product_title']); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label class="field">
-                        <span>Instagram handle (optional)</span>
-                        <input type="text" name="handle" class="input" maxlength="40" placeholder="@yourname">
-                    </label>
-                </div>
-                <label class="field">
-                    <span>Caption (optional)</span>
-                    <input type="text" name="caption" class="input" maxlength="150">
-                </label>
-                <label class="consent">
-                    <input type="checkbox" name="consent" value="1" required>
-                    <span>I took this photo, everyone in it agrees to it being shared, and Casely may show it on the website.</span>
-                </label>
-                <button type="submit" class="btn btn-primary">Submit for approval</button>
-            </form>
-        <?php else: ?>
-            <p class="muted"><a href="<?php echo $ROOT_DIR; ?>/views/login.php" class="text-link">Log in</a> to share a photo of your case.</p>
-        <?php endif; ?>
-    </section>
 </div>
 
 <?php require_once __DIR__ . '/layout/footer.php'; ?>

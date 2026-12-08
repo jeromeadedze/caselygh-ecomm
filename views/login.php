@@ -4,6 +4,10 @@ require_once __DIR__ . '/../core/core.php';
 if (($_GET['next'] ?? '') === 'studio') {
     $_SESSION['redirect_after_login'] = '../views/design.php';
 }
+// Arriving from "Log in to share a photo": go back to the upload form.
+if (($_GET['next'] ?? '') === 'share') {
+    $_SESSION['redirect_after_login'] = '../views/community.php#share';
+}
 if (is_logged_in()) {
     redirect(root_dir() . '/views/account.php');
 }
