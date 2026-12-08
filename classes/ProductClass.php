@@ -171,10 +171,13 @@ class ProductClass extends Database
                        COALESCE(SUM(v.stock), 0) AS total_stock,
                        COUNT(DISTINCT v.model_id) AS model_count,
                        COALESCE(SUM(v.stock = 0), 0) AS sold_out,
-                       COALESCE(SUM(v.stock > 0 AND v.stock <= $lowAt), 0) AS low_stock
+                       COALESCE(SUM(v.stock > 0 AND v.stock <= $lowAt), 0) AS low_stock,
+                       GROUP_CONCAT(CASE WHEN v.stock <= $lowAt THEN CONCAT(m.model_name, ' ', v.case_type, ': ', v.stock) END
+                                    ORDER BY v.stock, m.sort_order SEPARATOR '|') AS restock_list
                 FROM finals_products p
                 JOIN finals_collections c ON c.collection_id = p.collection_id
                 LEFT JOIN finals_product_variants v ON v.product_id = p.product_id
+                LEFT JOIN finals_phone_models m ON m.model_id = v.model_id
                 GROUP BY p.product_id
                 ORDER BY p.product_id DESC";
         return $this->fetchAll($sql);
@@ -321,6 +324,13 @@ class ProductClass extends Database
             return $this->execute("UPDATE finals_product_variants SET stock = stock + ? WHERE product_id = ?", [$amount, $productId]);
         }
         return false;
+    }
+
+    // Every case at once: raise each phone with $lowAt or fewer left up to $amount.
+    // Returns how many phone + case type combinations went up.
+    public function restockAll($amount, $lowAt)
+    {
+        return $this->executeCount("UPDATE finals_product_variants SET stock = ? WHERE stock <= ? AND stock < ?", [$amount, $lowAt, $amount]);
     }
 
     // Reduce stock after a paid order (never below zero).

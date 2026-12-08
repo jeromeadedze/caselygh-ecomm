@@ -144,6 +144,14 @@ class ProductController
         return $this->productModel->bulkUpdateStock((int) $productId, $mode, (int) $amount);
     }
 
+    public function restockAll($amount)
+    {
+        if ((int) $amount <= self::LOW_STOCK || (int) $amount > 10000) {
+            return false;
+        }
+        return $this->productModel->restockAll((int) $amount, self::LOW_STOCK);
+    }
+
     public function getVariantsForProduct($productId)
     {
         return $this->productModel->getVariantsForProduct($productId);

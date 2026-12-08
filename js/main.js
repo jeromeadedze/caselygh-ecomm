@@ -719,3 +719,102 @@
   nav.addEventListener('scroll', mark, { passive: true });
   window.addEventListener('resize', mark);
 })();
+
+// "Join our email list" card, bottom right. Shows from the second page of a visit,
+// after a short wait, to people not on the list. Closing it hides it for two weeks;
+// joining (here or in the footer) hides it for good on this browser.
+(function () {
+  const card = document.querySelector('[data-list-nudge]');
+  const KEY = 'casely-list';
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return; }
+  const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } };
+  // Joined through the footer: remember it.
+  if (document.querySelector('.signup-done')) { save({ joined: true }); }
+  if (!card || state.joined || (state.closedAt && Date.now() - state.closedAt < 14 * 864e5)) return;
+
+  let views = 0;
+  try {
+    views = Number(sessionStorage.getItem('casely-views') || 0) + 1;
+    sessionStorage.setItem('casely-views', String(views));
+  } catch (e) { return; }
+  if (views < 2) return;
+
+  const close = () => {
+    card.classList.remove('is-shown');
+    setTimeout(() => { card.hidden = true; }, 200);
+  };
+  card.querySelector('[data-list-nudge-close]').addEventListener('click', () => {
+    if (!state.joined) save({ closedAt: Date.now() });
+    close();
+  });
+  card.addEventListener('keydown', (e) => { if (e.key === 'Escape') card.querySelector('[data-list-nudge-close]').click(); });
+
+  const form = card.querySelector('form');
+  form.addEventListener('submit', async (e) => {
+    if (!window.fetch || e.defaultPrevented) return; // without fetch the page reloads and the footer shows the result
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    btn.setAttribute('aria-disabled', 'true');
+    btn.textContent = 'Joining…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' });
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const err = doc.querySelector('.footer-signup-error');
+      if (!res.ok || err || !doc.querySelector('.signup-done')) throw new Error(err ? err.textContent : '');
+      state = { joined: true };
+      save(state);
+      card.querySelector('[data-list-nudge-body]').hidden = true;
+      card.querySelector('[data-list-nudge-done]').innerHTML = '<strong>You’re on the list.</strong> Watch your inbox for new drops.';
+      setTimeout(close, 5000);
+    } catch (err) {
+      const input = form.querySelector('input[type="email"]');
+      let note = input._errorNote;
+      if (!note) {
+        note = document.createElement('span');
+        note.className = 'field-error field-error-inline';
+        note.id = 'list-nudge-error';
+        form.after(note);
+        input.setAttribute('aria-describedby', note.id);
+        input._errorNote = note;
+      }
+      note.hidden = false;
+      note.textContent = err.message || 'Unable to add you right now. Try again in a moment.';
+      input.setAttribute('aria-invalid', 'true');
+      btn.removeAttribute('aria-disabled');
+      btn.textContent = 'Join';
+    }
+  });
+
+  setTimeout(() => {
+    // On a phone, don't stack it on top of the "Continue your design" tab or the buy bar.
+    const crowded = window.matchMedia('(max-width: 639px)').matches
+      && document.querySelector('.studio-tab, .buy-bar:not([hidden])');
+    if (crowded) return;
+    card.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('is-shown')));
+  }, 6000);
+})();
+
+// Admin > Orders: the "More" menu closes when you click elsewhere or press Escape.
+(function () {
+  const openMenus = () => document.querySelectorAll('details.order-more[open]');
+  document.addEventListener('click', (e) => {
+    openMenus().forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    openMenus().forEach((d) => { d.open = false; d.querySelector('summary').focus(); });
+  });
+})();
+
+// Admin > Products > stock per phone: show only the phones that need stock (on by default).
+(function () {
+  const box = document.querySelector('[data-stock-filter]');
+  const table = document.querySelector('.stock-table');
+  if (!box || !table) return;
+  const apply = () => table.classList.toggle('only-needed', box.checked);
+  box.addEventListener('change', apply);
+  apply();
+})();

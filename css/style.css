@@ -354,6 +354,33 @@ main:focus { outline: none; }
   box-shadow: 0 12px 28px -12px oklch(0 0 0 / 0.18), 0 2px 6px -2px oklch(0 0 0 / 0.06);
 }
 body:has(.buy-bar:not([hidden])) .studio-tab { bottom: 5.5rem; }
+/* "Join our email list" card, bottom right (the studio tab sits bottom left). */
+.list-nudge {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 44; width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem 1rem 1.1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--card);
+  box-shadow: 0 12px 28px -12px oklch(0 0 0 / 0.18), 0 2px 6px -2px oklch(0 0 0 / 0.06);
+  opacity: 0; transition-property: opacity, transform; transition-duration: 200ms; transition-timing-function: var(--ease-settle);
+}
+.list-nudge.is-shown { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .list-nudge { transform: translateY(12px); }
+  .list-nudge.is-shown { transform: none; }
+}
+body:has(.buy-bar:not([hidden])) .list-nudge { bottom: 5.5rem; }
+.list-nudge-title { margin: 0 2rem .25rem 0; font-family: var(--font-display, inherit); font-weight: 700; font-size: 1rem; }
+.list-nudge-text { margin: 0 0 .75rem; color: var(--muted-foreground); font-size: .85rem; line-height: 1.45; }
+.list-nudge-form { display: flex; gap: .5rem; }
+.list-nudge-form .input { flex: 1; min-width: 0; min-height: 40px; padding: .4rem .75rem; font-size: 1rem; }
+.list-nudge-form .btn { flex: none; }
+.list-nudge .field-error-inline { display: block; margin-top: .4rem; }
+.list-nudge-done { margin: 0; font-size: .9rem; }
+.list-nudge-done:empty { display: none; }
+.list-nudge-close {
+  position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 36px; height: 36px;
+  border: 0; border-radius: .5rem; background: transparent; color: var(--muted-foreground); cursor: pointer;
+}
+@media (hover: hover) { .list-nudge-close:hover { background: var(--muted); color: var(--foreground); } }
+@media (max-width: 639px) { .list-nudge { left: 1rem; right: 1rem; width: auto; } }
 /* Leave room under the footer and when tabbing, so the tab never covers a link for good. */
 html:has(.studio-tab) { scroll-padding-bottom: 5.5rem; }
 body:has(.studio-tab) .site-footer { padding-bottom: 5.5rem; }
@@ -1316,14 +1343,59 @@ select.input {
 .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .4rem .75rem; font-weight: 400; }
 .check-grid label { display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
 .check-grid input { accent-color: var(--primary-strong); width: 1rem; height: 1rem; }
-details.order-details summary { cursor: pointer; color: var(--primary-strong); font-weight: 700; font-size: .85rem; }
+details.order-details summary { cursor: pointer; color: var(--foreground); font-weight: 500; font-size: .85rem; white-space: nowrap; }
 details.order-details ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: .85rem; }
 /* Admin order status: the current status, one button for the usual next step, other moves under "Change". */
-.order-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.order-status .btn { white-space: nowrap; }
-.order-status .status-menu { flex-basis: 100%; }
-.status-menu-list { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; }
-.status-menu-list .status-cancel { color: var(--destructive-text); }
+/* Admin > Orders: where each order is, and the one thing to do next. */
+.orders-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: .75rem; }
+.orders-toolbar .chip-row.tight { margin: 0; }
+.chip-count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; margin-inline-start: .3rem; border-radius: 999px; background: var(--muted); color: var(--foreground); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chip.is-on .chip-count { background: var(--primary-foreground); color: var(--primary-strong); }
+.orders-search { display: flex; gap: .5rem; flex: 1 1 18rem; max-width: 26rem; }
+.orders-search .input { min-height: 40px; padding: .4rem .75rem; font-size: .9rem; }
+.order-flow { display: grid; gap: .5rem; min-width: 13rem; }
+.order-now { display: flex; flex-wrap: wrap; gap: .375rem; margin: 0; }
+.status-late { background: color-mix(in oklab, var(--destructive) 15%, white); color: var(--destructive-text); }
+.order-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 0; padding: 0; list-style: none; max-width: 11rem; }
+.order-steps li { height: 5px; border-radius: 999px; background: var(--muted); }
+.order-steps li.is-done, .order-steps li.is-current { background: var(--foreground); }
+.order-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; }
+.order-actions .btn { white-space: nowrap; }
+.order-more { position: relative; }
+.order-more[open] { z-index: 5; }
+.order-more-btn { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; padding: .25rem .75rem; border-radius: .5rem; font-size: .85rem; font-weight: 500; color: var(--muted-foreground); }
+.order-more-btn::-webkit-details-marker { display: none; }
+.order-more-btn::after { content: ""; width: .4rem; height: .4rem; margin-inline-start: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.order-more[open] .order-more-btn::after { transform: translateY(2px) rotate(-135deg); }
+@media (hover: hover) { .order-more-btn:hover { background: var(--muted); color: var(--foreground); } }
+.order-more-list {
+  position: absolute; top: calc(100% + .25rem); right: 0; display: grid; gap: .375rem; min-width: 13rem; padding: .5rem;
+  border: 1px solid var(--border); border-radius: .75rem; background: var(--card);
+  box-shadow: 0 12px 28px -12px oklch(0 0 0 / 0.18), 0 2px 6px -2px oklch(0 0 0 / 0.06);
+}
+/* Admin > Products: restock a case from the list, or every case at once. */
+.restock-btn { min-height: 32px; padding: .2rem .5rem; color: var(--primary-strong); font-weight: 700; }
+.restock-pop { right: auto; left: 0; min-width: 16rem; gap: .5rem; padding: .75rem; }
+.restock-pop-title { margin: 0; font-size: .8rem; font-weight: 700; }
+.restock-pop-list { max-height: 8.5rem; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0; list-style: none; font-size: .8rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.restock-pop-form { display: grid; gap: .35rem; padding-top: .5rem; border-top: 1px solid var(--border); font-size: .8rem; font-weight: 500; }
+.restock-pop-row { display: flex; align-items: center; gap: .5rem; }
+.restock-pop-row .stock-input { width: 5rem; min-height: 36px; }
+.restock-all { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: 0 0 1rem; padding: .75rem 1rem; border-radius: .75rem; background: color-mix(in oklab, var(--butter) 45%, white); font-size: .875rem; }
+.restock-all p { margin: 0; }
+.stock-filter { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; margin: 0 0 .5rem; font-size: .875rem; font-weight: 500; cursor: pointer; }
+.stock-filter input { width: 1.1rem; height: 1.1rem; accent-color: var(--primary-strong); }
+.stock-table.only-needed tbody tr:not([data-needs-stock]) { display: none; }
+.stock-save { position: sticky; bottom: 1rem; margin-top: 1rem; }
+/* Each order's items, always visible: photo, case name, phone and case type. */
+.order-items { display: grid; gap: .625rem; margin: 0; padding: 0; list-style: none; min-width: 14rem; }
+.order-item { display: flex; align-items: flex-start; gap: .625rem; }
+.order-item-thumb { flex: none; width: 2.5rem; height: 3.25rem; border-radius: .375rem; object-fit: cover; background: var(--muted); outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.order-item-text { display: grid; gap: .1rem; min-width: 0; font-size: .875rem; line-height: 1.35; }
+.order-item-spec { color: var(--muted-foreground); font-size: .8rem; }
+.order-item-links { display: flex; flex-wrap: wrap; gap: .25rem .75rem; font-size: .8rem; }
+.order-more-list .btn { width: 100%; justify-content: flex-start; }
+.order-more-list .status-cancel { color: var(--destructive-text); }
 
 /* ==========================================================
    Polish: hover, press, image edges, icon weight

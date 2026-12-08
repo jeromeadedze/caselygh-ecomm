@@ -14,7 +14,7 @@ require_once __DIR__ . '/../../controllers/VisitController.php';
 $orderCtrl = new OrderController();
 $summary = $orderCtrl->getSalesSummary();
 $bestSellers = $orderCtrl->getBestSellers(5);
-$recent = $orderCtrl->getAllOrders(null, 6);
+$recent = $orderCtrl->getAllOrders('', 6);
 $productCtrl = new ProductController();
 $lowStock = $productCtrl->getLowStockVariants(ProductController::LOW_STOCK);
 $lowStockTotal = $productCtrl->countLowStockVariants(ProductController::LOW_STOCK);

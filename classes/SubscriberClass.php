@@ -26,6 +26,11 @@ class SubscriberClass extends Database
         return $this->fetchAll($sql);
     }
 
+    public function isSubscribed($email)
+    {
+        return (bool) $this->fetchOne("SELECT 1 FROM finals_email_subscribers WHERE email = ? AND status = 'subscribed'", [$email]);
+    }
+
     public function countSubscribed()
     {
         $row = $this->fetchOne("SELECT COUNT(*) AS total FROM finals_email_subscribers WHERE status = 'subscribed'");

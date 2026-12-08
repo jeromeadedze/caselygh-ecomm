@@ -12,6 +12,10 @@ class OrderController
 
     // Every status an order can have, in the order it normally moves through them.
     const STATUSES = ['pending_payment', 'paid', 'printing', 'out_for_delivery', 'delivered', 'cancelled'];
+    // Orders the team still has to act on: paid, but not yet delivered.
+    const TO_DO = ['paid', 'printing', 'out_for_delivery'];
+    // The steps a paid order goes through, in order (shown as a progress bar in Admin > Orders).
+    const STEPS = ['paid', 'printing', 'out_for_delivery', 'delivered'];
     // The usual next step for each status, and the button that takes it. Awaiting payment waits for Paystack.
     const NEXT_STEP = [
         'paid' => ['printing', 'Start printing'],
@@ -79,14 +83,35 @@ class OrderController
         return $this->orderModel->getOrdersByCustomer($customerId);
     }
 
-    public function getAllOrders($status = null, $limit = 0, $offset = 0)
+    // $view is a status, 'todo' (paid but not delivered) or '' for every order.
+    private function statusesFor($view)
     {
-        return $this->orderModel->getAllOrders(in_array($status, self::STATUSES, true) ? $status : null, $limit, $offset);
+        if ($view === 'todo') {
+            return self::TO_DO;
+        }
+        return in_array($view, self::STATUSES, true) ? [$view] : [];
     }
 
-    public function countAllOrders($status = null)
+    public function getAllOrders($view = '', $limit = 0, $offset = 0, $search = '')
     {
-        return $this->orderModel->countAllOrders(in_array($status, self::STATUSES, true) ? $status : null);
+        return $this->orderModel->getAllOrders($this->statusesFor((string) $view), $limit, $offset, trim((string) $search));
+    }
+
+    public function countAllOrders($view = '', $search = '')
+    {
+        return $this->orderModel->countAllOrders($this->statusesFor((string) $view), trim((string) $search));
+    }
+
+    public function countByStatus()
+    {
+        return array_map('intval', $this->orderModel->countByStatus());
+    }
+
+    // The step before this one, for "Move back" (e.g. out for delivery goes back to printing).
+    public static function previousStep($status)
+    {
+        $i = array_search($status, self::STEPS, true);
+        return $i ? self::STEPS[$i - 1] : null;
     }
 
     public function updateStatus($orderId, $status)

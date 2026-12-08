@@ -5,6 +5,17 @@ $signupDone = $_SESSION['signup_done'] ?? null;
 $signupError = $_SESSION['signup_error'] ?? null;
 $signupOld = $_SESSION['signup_old'] ?? null;
 unset($_SESSION['signup_done'], $_SESSION['signup_error'], $_SESSION['signup_old']);
+
+// The small "Join our email list" card (bottom right). Never in admin, on pages where it would
+// get in the way of a task, or for a logged-in customer who is already on the list.
+// js/main.js decides when it appears: from the second page of a visit, and not again for
+// two weeks once closed.
+$listNudge = !isset($admin_page) && !$signupDone
+    && !in_array(basename($_SERVER['SCRIPT_NAME'] ?? ''), ['design.php', 'checkout.php', 'login.php', 'register.php', 'order_confirmation.php'], true);
+if ($listNudge && is_logged_in()) {
+    require_once __DIR__ . '/../../controllers/SubscriberController.php';
+    $listNudge = !(new SubscriberController())->isSubscribed($_SESSION['customer_email'] ?? '');
+}
 ?>
     </main>
 
@@ -63,6 +74,28 @@ unset($_SESSION['signup_done'], $_SESSION['signup_error'], $_SESSION['signup_old
             <a href="<?php echo $ROOT_DIR; ?>/views/policy.php?page=shipping">Shipping policy</a>
         </nav>
     </footer>
+    <?php if ($listNudge): ?>
+        <aside class="list-nudge" id="list-nudge" aria-labelledby="list-nudge-title" hidden data-list-nudge>
+            <button type="button" class="list-nudge-close" data-list-nudge-close aria-label="Close email list sign-up">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <div data-list-nudge-body>
+                <p class="list-nudge-title" id="list-nudge-title">Join our email list</p>
+                <p class="list-nudge-text">Be first to see new drops, restocks and offers. Now and then, never spam.</p>
+                <form action="<?php echo $ROOT_DIR; ?>/actions/subscribe_action.php" method="POST" class="list-nudge-form">
+                    <?php echo csrf_field(); ?>
+                    <label class="visually-hidden" for="list-nudge-email">Email address</label>
+                    <input type="email" name="email" id="list-nudge-email" class="input" maxlength="150" autocomplete="email" required
+                           placeholder="you@example.com" value="<?php echo e($_SESSION['customer_email'] ?? ''); ?>">
+                    <div class="spam-trap" aria-hidden="true">
+                        <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Join</button>
+                </form>
+            </div>
+            <p class="list-nudge-done" data-list-nudge-done role="status"></p>
+        </aside>
+    <?php endif; ?>
     <script src="<?php echo $ROOT_DIR; ?>/js/main.js?v=<?php echo filemtime(__DIR__ . '/../../js/main.js'); ?>"></script>
 </body>
 </html>

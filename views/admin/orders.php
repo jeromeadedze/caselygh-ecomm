@@ -10,26 +10,62 @@ require_once __DIR__ . '/../../controllers/OrderController.php';
 require_once __DIR__ . '/../../controllers/DeliveryController.php';
 
 $orderCtrl = new OrderController();
-$status = $_GET['status'] ?? '';
+// Opens on "To do": paid orders that still need printing or delivery.
+$status = $_GET['status'] ?? 'todo';
+$search = trim($_GET['q'] ?? '');
+$counts = $orderCtrl->countByStatus();
 $perPage = 25;
-$pages = max(1, (int) ceil($orderCtrl->countAllOrders($status ?: null) / $perPage));
+$pages = max(1, (int) ceil($orderCtrl->countAllOrders($status, $search) / $perPage));
 $page = min($pages, max(1, (int) ($_GET['page'] ?? 1)));
-$orders = $orderCtrl->getAllOrders($status ?: null, $perPage, ($page - 1) * $perPage);
+$orders = $orderCtrl->getAllOrders($status, $perPage, ($page - 1) * $perPage, $search);
+$listUrl = fn(array $change) => 'orders.php?' . http_build_query(array_filter(array_merge(['status' => $status, 'q' => $search], $change), fn($v) => $v !== '' && $v !== null));
+$views = ['todo' => 'To do'];
+foreach (OrderController::STATUSES as $s) {
+    $views[$s] = order_status_label($s);
+}
+$views['all'] = 'All';
+$viewCount = fn($v) => $v === 'todo' ? array_sum(array_intersect_key($counts, array_flip(OrderController::TO_DO)))
+    : ($v === 'all' ? array_sum($counts) : ($counts[$v] ?? 0));
+$statusAction = $ROOT_DIR . '/actions/update_order_status_action.php';
+// One small form per action button. Every button says which order it changes, for screen readers.
+$actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use ($statusAction) {
+    $attrs = $confirm ? ' data-confirm-title="' . e($confirm[0]) . '" data-confirm-body="' . e($confirm[1]) . '" data-confirm-yes="' . e($confirm[2]) . '" data-confirm-no="' . e($confirm[3]) . '"' : '';
+    return '<form action="' . $statusAction . '" method="POST" data-keep-place' . $attrs . '>' . csrf_field()
+        . '<input type="hidden" name="order_id" value="' . (int) $order['order_id'] . '">'
+        . '<input type="hidden" name="order_status" value="' . e($toStatus) . '">'
+        . '<button type="submit" class="' . $class . '">' . e($label) . '<span class="visually-hidden"> for ' . e($order['invoice_no']) . '</span></button></form>';
+};
 ?>
 
 <div class="container page">
     <h1 class="display-md">Orders</h1>
     <?php include __DIR__ . '/admin_nav.php'; ?>
 
-    <nav class="chip-row tight" aria-label="Filter by status">
-        <a href="orders.php" class="chip <?php echo $status === '' ? 'is-on' : ''; ?>">All</a>
-        <?php foreach (OrderController::STATUSES as $s): ?>
-            <a href="orders.php?status=<?php echo $s; ?>" class="chip <?php echo $status === $s ? 'is-on' : ''; ?>"><?php echo order_status_label($s); ?></a>
-        <?php endforeach; ?>
-    </nav>
+    <div class="orders-toolbar">
+        <nav class="chip-row tight" aria-label="Filter by status">
+            <?php foreach ($views as $v => $label): $n = $viewCount($v); ?>
+                <a href="<?php echo e($listUrl(['status' => $v, 'page' => ''])); ?>" class="chip <?php echo $status === $v ? 'is-on' : ''; ?>" <?php echo $status === $v ? 'aria-current="page"' : ''; ?>>
+                    <?php echo $label; ?><?php if ($n): ?> <span class="chip-count"><?php echo $n; ?></span><?php endif; ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+        <form method="GET" action="orders.php" class="orders-search" role="search">
+            <input type="hidden" name="status" value="<?php echo e($status); ?>">
+            <label class="visually-hidden" for="order-q">Search orders</label>
+            <input type="search" id="order-q" name="q" value="<?php echo e($search); ?>" placeholder="Order number, name or phone" class="input">
+            <button type="submit" class="btn btn-dark btn-sm">Search</button>
+        </form>
+    </div>
+    <?php if ($status === 'pending_payment'): ?>
+        <p class="muted small">These customers started checkout but Paystack hasn't confirmed a payment. Most are abandoned checkouts. “Check payment” asks Paystack again.</p>
+    <?php endif; ?>
 
     <?php if (!$orders): ?>
-        <p class="muted"><?php echo $status ? 'No orders with this status.' : 'No orders yet. Paid orders appear here after Paystack confirms the payment.'; ?></p>
+        <p class="muted"><?php
+            if ($search !== '') echo 'No orders match “' . e($search) . '” here. <a class="text-link" href="' . e($listUrl(['status' => 'all', 'page' => ''])) . '">Search all orders</a>';
+            elseif ($status === 'todo') echo 'Nothing to do right now. New orders appear here once Paystack confirms the payment.';
+            else echo 'No orders with this status.';
+        ?></p>
     <?php else: ?>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Orders table">
             <table class="table">
@@ -50,61 +86,81 @@ $orders = $orderCtrl->getAllOrders($status ?: null, $perPage, ($page - 1) * $per
                             <?php if ($o['delivery_zone']): ?><br><span class="small"><?php echo e($o['delivery_zone']); ?><?php if ($o['weekend_delivery']): ?> · <strong>Weekend</strong><?php endif; ?><?php if ($o['eta_from'] && !in_array($o['order_status'], ['delivered', 'cancelled'], true)): ?> · due <?php echo DeliveryController::formatWindow($o['eta_from'], $o['eta_to']); ?><?php endif; ?></span><?php endif; ?>
                         </td>
                         <td>
-                            <details class="order-details">
-                                <summary><?php echo (int) $o['item_count']; ?> item<?php echo $o['item_count'] == 1 ? '' : 's'; ?></summary>
-                                <ul>
-                                    <?php foreach ($orderCtrl->getOrderItems($o['order_id']) as $item): ?>
-                                        <li>
-                                            <?php echo (int) $item['qty']; ?> × <?php echo e($item['item_name']); ?>
+                            <ul class="order-items">
+                                <?php foreach ($orderCtrl->getOrderItems($o['order_id']) as $item):
+                                    // Stored as "Name · Phone model · Case type".
+                                    $parts = array_map('trim', explode('·', $item['item_name']));
+                                    $name = array_shift($parts);
+                                    $img = $item['design_id']
+                                        ? $ROOT_DIR . '/actions/design_image_action.php?id=' . (int) $item['design_id']
+                                        : ($item['product_image'] ? $ROOT_DIR . '/images/products/' . $item['product_image'] : null);
+                                ?>
+                                    <li class="order-item">
+                                        <?php if ($img): ?><img src="<?php echo e($img); ?>" alt="" class="order-item-thumb" loading="lazy"><?php else: ?><span class="order-item-thumb"></span><?php endif; ?>
+                                        <span class="order-item-text">
+                                            <strong><?php echo (int) $item['qty'] > 1 ? (int) $item['qty'] . ' × ' : ''; ?><?php echo e($name); ?></strong>
+                                            <?php if ($parts): ?><span class="order-item-spec"><?php echo e(implode(' · ', $parts)); ?></span><?php endif; ?>
                                             <?php if ($item['design_id']): ?>
-                                                — <a href="designs.php?status=<?php echo e($item['design_status']); ?>" class="text-link">design <?php echo e($item['design_status']); ?></a>
+                                                <span class="order-item-links">
+                                                    <a href="<?php echo $ROOT_DIR; ?>/actions/design_image_action.php?id=<?php echo (int) $item['design_id']; ?>&amp;download=1" class="text-link">Print file</a>
+                                                    <a href="designs.php?status=<?php echo e($item['design_status']); ?>" class="text-link">Design <?php echo e($item['design_status']); ?></a>
+                                                </span>
                                             <?php endif; ?>
-                                        </li>
-                                    <?php endforeach; ?>
-                                </ul>
-                            </details>
+                                        </span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
                         </td>
-                        <td class="nowrap"><?php echo ghs($o['total']); ?><?php if ((float) $o['discount'] > 0): ?><br><span class="muted small"><?php echo e($o['discount_code']); ?> &minus;<?php echo ghs($o['discount']); ?></span><?php endif; ?></td>
+                        <td class="nowrap"><?php echo ghs($o['total']); ?><?php if ((float) $o['discount'] > 0): ?><br><span class="muted small"><?php echo ghs($o['discount']); ?> off · <?php echo e($o['discount_code']); ?></span><?php endif; ?></td>
                         <td>
                             <?php
-                            $statusAction = $ROOT_DIR . '/actions/update_order_status_action.php';
-                            $next = OrderController::NEXT_STEP[$o['order_status']] ?? null;
-                            $others = array_diff(OrderController::STATUSES, [$o['order_status'], $next[0] ?? '', 'cancelled']);
+                            $st = $o['order_status'];
+                            $next = OrderController::NEXT_STEP[$st] ?? null;
+                            $back = OrderController::previousStep($st);
+                            $stepAt = array_search($st, OrderController::STEPS, true);
+                            $late = in_array($st, OrderController::TO_DO, true) && $o['eta_to'] && $o['eta_to'] < date('Y-m-d');
+                            $cancel = ['Cancel order ' . $o['invoice_no'] . '?', 'The customer will see this order as cancelled on their tracking page. You can restore it later.', 'Cancel order', 'Keep order'];
                             ?>
-                            <div class="order-status">
-                                <span class="status status-<?php echo e($o['order_status']); ?>"><?php echo order_status_label($o['order_status']); ?></span>
-                                <?php if ($next): ?>
-                                    <form action="<?php echo $statusAction; ?>" method="POST" data-keep-place>
-                                        <?php echo csrf_field(); ?>
-                                        <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
-                                        <input type="hidden" name="order_status" value="<?php echo $next[0]; ?>">
-                                        <button type="submit" class="btn btn-dark btn-sm"><?php echo $next[1]; ?><span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></button>
-                                    </form>
-                                <?php endif; ?>
-                                <details class="order-details status-menu">
-                                    <summary>Change<span class="visually-hidden"> status of <?php echo e($o['invoice_no']); ?></span></summary>
-                                    <div class="status-menu-list">
-                                        <?php foreach ($others as $s): ?>
-                                            <form action="<?php echo $statusAction; ?>" method="POST" data-keep-place>
-                                                <?php echo csrf_field(); ?>
-                                                <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
-                                                <input type="hidden" name="order_status" value="<?php echo $s; ?>">
-                                                <button type="submit" class="btn btn-outline btn-xs"><?php echo order_status_label($s); ?></button>
-                                            </form>
+                            <div class="order-flow">
+                                <p class="order-now">
+                                    <span class="status status-<?php echo e($st); ?>"><?php echo order_status_label($st); ?></span>
+                                    <?php if ($late): ?><span class="status status-late">Late</span><?php endif; ?>
+                                </p>
+                                <?php if ($stepAt !== false): ?>
+                                    <ol class="order-steps" aria-label="Progress: step <?php echo $stepAt + 1; ?> of <?php echo count(OrderController::STEPS); ?>">
+                                        <?php foreach (OrderController::STEPS as $i => $step): ?>
+                                            <li class="<?php echo $i < $stepAt ? 'is-done' : ($i === $stepAt ? 'is-current' : ''); ?>"><span class="visually-hidden"><?php echo order_status_label($step); ?><?php echo $i <= $stepAt ? ' (done)' : ''; ?></span></li>
                                         <?php endforeach; ?>
-                                        <?php if ($o['order_status'] !== 'cancelled'): ?>
-                                            <form action="<?php echo $statusAction; ?>" method="POST" data-keep-place
-                                                  data-confirm-title="Cancel order <?php echo e($o['invoice_no']); ?>?"
-                                                  data-confirm-body="The customer will see this order as cancelled on their tracking page. You can change the status back later."
-                                                  data-confirm-yes="Cancel order" data-confirm-no="Keep order">
-                                                <?php echo csrf_field(); ?>
-                                                <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
-                                                <input type="hidden" name="order_status" value="cancelled">
-                                                <button type="submit" class="btn btn-outline btn-xs status-cancel">Cancel order</button>
-                                            </form>
-                                        <?php endif; ?>
-                                    </div>
-                                </details>
+                                    </ol>
+                                <?php endif; ?>
+
+                                <div class="order-actions">
+                                    <?php if ($next): ?>
+                                        <?php echo $actionForm($o, $next[0], $next[1], 'btn btn-dark btn-sm'); ?>
+                                    <?php elseif ($st === 'pending_payment'): ?>
+                                        <form action="<?php echo $ROOT_DIR; ?>/actions/check_payment_action.php" method="POST" data-keep-place data-pending="Checking…">
+                                            <?php echo csrf_field(); ?>
+                                            <input type="hidden" name="order_id" value="<?php echo (int) $o['order_id']; ?>">
+                                            <button type="submit" class="btn btn-outline btn-sm">Check payment<span class="visually-hidden"> for <?php echo e($o['invoice_no']); ?></span></button>
+                                        </form>
+                                    <?php elseif ($st === 'cancelled'): ?>
+                                        <?php echo $actionForm($o, $o['payment_status'] === 'success' ? 'paid' : 'pending_payment', 'Restore order', 'btn btn-outline btn-sm'); ?>
+                                    <?php endif; ?>
+
+                                    <?php if ($back || !in_array($st, ['cancelled', 'delivered'], true)): ?>
+                                        <details class="order-more">
+                                            <summary class="order-more-btn">More<span class="visually-hidden"> actions for <?php echo e($o['invoice_no']); ?></span></summary>
+                                            <div class="order-more-list">
+                                                <?php if ($back): ?>
+                                                    <?php echo $actionForm($o, $back, 'Move back to ' . strtolower(order_status_label($back)), 'btn btn-outline btn-xs'); ?>
+                                                <?php endif; ?>
+                                                <?php if (!in_array($st, ['cancelled', 'delivered'], true)): ?>
+                                                    <?php echo $actionForm($o, 'cancelled', 'Cancel order', 'btn btn-outline btn-xs status-cancel', $cancel); ?>
+                                                <?php endif; ?>
+                                            </div>
+                                        </details>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         </td>
                     </tr>
@@ -113,7 +169,7 @@ $orders = $orderCtrl->getAllOrders($status ?: null, $perPage, ($page - 1) * $per
             </table>
         </div>
         <?php
-        $pageUrl = fn($n) => 'orders.php?' . http_build_query(array_filter(['status' => $status, 'page' => $n > 1 ? $n : '']));
+        $pageUrl = fn($n) => $listUrl(['page' => $n > 1 ? $n : '']);
         include __DIR__ . '/../layout/pagination.php';
         ?>
     <?php endif; ?>

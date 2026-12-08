@@ -31,6 +31,15 @@ class SubscriberController
         return $this->model->getSubscribed($limit, $offset);
     }
 
+    public function isSubscribed($email)
+    {
+        try {
+            return $this->model->isSubscribed(mb_strtolower(trim((string) $email)));
+        } catch (Exception $e) {
+            return false; // the list table may not exist yet on this server
+        }
+    }
+
     public function countSubscribed()
     {
         return $this->model->countSubscribed();

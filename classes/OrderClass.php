@@ -119,24 +119,45 @@ class OrderClass extends Database
         return $this->fetchAll($sql, [$customerId]);
     }
 
-    public function countAllOrders($status = null)
+    // WHERE clause for the admin order list: a set of statuses and/or a search
+    // on order number, customer name or phone.
+    private function orderFilter(array $statuses, $search)
     {
-        $sql = "SELECT COUNT(*) AS total FROM finals_orders" . ($status ? " WHERE order_status = ?" : "");
-        $row = $this->fetchOne($sql, $status ? [$status] : []);
+        $where = [];
+        $params = [];
+        if ($statuses) {
+            $where[] = 'o.order_status IN (' . implode(',', array_fill(0, count($statuses), '?')) . ')';
+            $params = $statuses;
+        }
+        if ($search !== '') {
+            $like = '%' . $search . '%';
+            $where[] = '(o.invoice_no LIKE ? OR c.customer_name LIKE ? OR o.delivery_phone LIKE ?)';
+            array_push($params, $like, $like, $like);
+        }
+        return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $params];
+    }
+
+    public function countAllOrders(array $statuses = [], $search = '')
+    {
+        [$where, $params] = $this->orderFilter($statuses, $search);
+        $row = $this->fetchOne("SELECT COUNT(*) AS total FROM finals_orders o JOIN finals_customer c ON c.customer_id = o.customer_id" . $where, $params);
         return (int) ($row['total'] ?? 0);
     }
 
-    public function getAllOrders($status = null, $limit = 0, $offset = 0)
+    // How many orders have each status, e.g. ['paid' => 3, 'printing' => 1].
+    public function countByStatus()
     {
+        return array_column($this->fetchAll("SELECT order_status, COUNT(*) AS n FROM finals_orders GROUP BY order_status"), 'n', 'order_status');
+    }
+
+    public function getAllOrders(array $statuses = [], $limit = 0, $offset = 0, $search = '')
+    {
+        [$where, $params] = $this->orderFilter($statuses, $search);
         $sql = "SELECT o.*, c.customer_name, c.customer_email,
-                       (SELECT COALESCE(SUM(qty), 0) FROM finals_orderdetails WHERE order_id = o.order_id) AS item_count
-                FROM finals_orders o JOIN finals_customer c ON c.customer_id = o.customer_id";
-        $params = [];
-        if ($status) {
-            $sql .= " WHERE o.order_status = ?";
-            $params[] = $status;
-        }
-        $sql .= " ORDER BY o.order_date DESC, o.order_id DESC";
+                       (SELECT COALESCE(SUM(qty), 0) FROM finals_orderdetails WHERE order_id = o.order_id) AS item_count,
+                       (SELECT p.status FROM finals_payments p WHERE p.order_id = o.order_id ORDER BY p.pay_id DESC LIMIT 1) AS payment_status
+                FROM finals_orders o JOIN finals_customer c ON c.customer_id = o.customer_id" . $where . "
+                ORDER BY o.order_date DESC, o.order_id DESC";
         if ($limit) {
             $sql .= " LIMIT " . (int) $limit . " OFFSET " . max(0, (int) $offset);
         }

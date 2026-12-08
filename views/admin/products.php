@@ -137,15 +137,23 @@ $latestMax = ProductController::LATEST_DESIGNS;
                     </form>
                 </div>
 
-                <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST">
+                <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST" data-pending="Saving…">
                     <?php echo csrf_field(); ?>
                     <input type="hidden" name="product_id" value="<?php echo (int) $editing['product_id']; ?>">
+                    <?php if ($soldOut || $low): ?>
+                        <label class="check-row stock-filter"><input type="checkbox" data-stock-filter checked> Only show phones that need stock</label>
+                    <?php endif; ?>
                     <div class="table-wrap" tabindex="0" role="region" aria-label="Stock per phone table">
                         <table class="table stock-table">
                             <thead><tr><th scope="col">Phone</th><th scope="col">Standard · <?php echo ghs($editing['product_price']); ?></th><th scope="col">Tough · <?php echo ghs($editing['product_price'] + TOUGH_EXTRA); ?></th></tr></thead>
                             <tbody>
-                            <?php foreach ($byPhone as $phone): ?>
-                                <tr>
+                            <?php foreach ($byPhone as $phone):
+                                $needs = false;
+                                foreach (['Standard', 'Tough'] as $t) {
+                                    if (isset($phone[$t]) && (int) $phone[$t]['stock'] <= $lowAt) $needs = true;
+                                }
+                            ?>
+                                <tr<?php echo $needs ? ' data-needs-stock' : ''; ?>>
                                     <td><?php echo e($phone['name']); ?></td>
                                     <td><?php echo $stockInput($phone['Standard'] ?? null); ?></td>
                                     <td><?php echo $stockInput($phone['Tough'] ?? null); ?></td>
@@ -154,7 +162,7 @@ $latestMax = ProductController::LATEST_DESIGNS;
                             </tbody>
                         </table>
                     </div>
-                    <button type="submit" class="btn btn-dark" style="margin-top:1rem">Save stock</button>
+                    <button type="submit" class="btn btn-dark stock-save">Save stock</button>
                 </form>
             </section>
         <?php endif; ?>
@@ -174,6 +182,22 @@ $latestMax = ProductController::LATEST_DESIGNS;
                 <a href="products.php#all-cases" class="chip <?php echo $onlyRestock ? '' : 'is-on'; ?>" <?php echo $onlyRestock ? '' : 'aria-current="page"'; ?>>All cases (<?php echo count($products); ?>)</a>
                 <a href="products.php?stock=restock#all-cases" class="chip <?php echo $onlyRestock ? 'is-on' : ''; ?>" <?php echo $onlyRestock ? 'aria-current="page"' : ''; ?>>Needs restock (<?php echo count($needRestock); ?>)</a>
             </nav>
+            <?php if ($needRestock): ?>
+                <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST" class="restock-all" data-inline="#all-cases" data-pending="Restocking…"
+                      data-confirm-title="Restock all <?php echo count($needRestock); ?> cases?"
+                      data-confirm-body="Every phone with <?php echo ProductController::LOW_STOCK; ?> or fewer left, in every case, goes up to the number you chose. Phones with more stock don't change."
+                      data-confirm-yes="Restock all" data-confirm-no="Not now">
+                    <?php echo csrf_field(); ?>
+                    <input type="hidden" name="bulk" value="restock_all">
+                    <input type="hidden" name="back" value="list">
+                    <p><strong><?php echo count($needRestock); ?> <?php echo count($needRestock) === 1 ? 'case has' : 'cases have'; ?> phones that are sold out or low.</strong> Restock them all at once:</p>
+                    <span class="restock-pop-row">
+                        <label for="restock-all-amount">up to</label>
+                        <input type="number" id="restock-all-amount" name="amount" class="input stock-input" min="<?php echo ProductController::LOW_STOCK + 1; ?>" max="10000" value="20" required>
+                        <button type="submit" class="btn btn-dark btn-sm">Restock all</button>
+                    </span>
+                </form>
+            <?php endif; ?>
             <?php if ($onlyRestock && !$listed): ?><p class="muted">Nothing needs restocking. Every phone has more than <?php echo ProductController::LOW_STOCK; ?> of every case.</p><?php endif; ?>
             <div class="table-wrap" tabindex="0" role="region" aria-label="All cases table">
                 <table class="table">
@@ -189,7 +213,30 @@ $latestMax = ProductController::LATEST_DESIGNS;
                                 <?php if ($p['sold_out'] || $p['low_stock']): ?>
                                     <?php if ($p['sold_out']): ?><span class="status status-cancelled"><?php echo (int) $p['sold_out']; ?> sold out</span><?php endif; ?>
                                     <?php if ($p['low_stock']): ?><span class="status status-pending"><?php echo (int) $p['low_stock']; ?> low</span><?php endif; ?>
-                                    <a href="products.php?edit=<?php echo (int) $p['product_id']; ?>#stock" class="text-link small">Restock<span class="visually-hidden"> <?php echo e($p['product_title']); ?></span></a>
+                                    <details class="order-more restock-menu">
+                                        <summary class="order-more-btn restock-btn">Restock<span class="visually-hidden"> <?php echo e($p['product_title']); ?></span></summary>
+                                        <div class="order-more-list restock-pop">
+                                            <p class="restock-pop-title">Needs stock</p>
+                                            <ul class="restock-pop-list">
+                                                <?php foreach (array_filter(explode('|', (string) $p['restock_list'])) as $line): ?>
+                                                    <li><?php echo e($line); ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                            <form action="<?php echo $ROOT_DIR; ?>/actions/update_stock_action.php" method="POST" data-inline="#all-cases" data-pending="Restocking…" class="restock-pop-form">
+                                                <?php echo csrf_field(); ?>
+                                                <input type="hidden" name="product_id" value="<?php echo (int) $p['product_id']; ?>">
+                                                <input type="hidden" name="product_title" value="<?php echo e($p['product_title']); ?>">
+                                                <input type="hidden" name="bulk" value="top_up">
+                                                <input type="hidden" name="back" value="list">
+                                                <label for="restock-<?php echo (int) $p['product_id']; ?>">Bring each phone up to</label>
+                                                <span class="restock-pop-row">
+                                                    <input type="number" id="restock-<?php echo (int) $p['product_id']; ?>" name="amount" class="input stock-input" min="1" max="10000" value="20" required>
+                                                    <button type="submit" class="btn btn-dark btn-sm">Restock</button>
+                                                </span>
+                                            </form>
+                                            <a href="products.php?edit=<?php echo (int) $p['product_id']; ?>#stock" class="text-link small">Set exact numbers per phone</a>
+                                        </div>
+                                    </details>
                                 <?php else: ?>
                                     <span class="muted small"><?php echo number_format((int) $p['total_stock']); ?> in stock</span>
                                 <?php endif; ?>
