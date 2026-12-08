@@ -1032,6 +1032,19 @@
       const res = await fetch(studio.dataset.saveUrl, { method: 'POST', body: form, credentials: 'same-origin' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || 'We could not save your design. Check your connection and try again.');
+      // A collage: keep the customer's other original photos too, one per request so each
+      // upload stays small. The case is already in the cart, so a photo that fails is skipped.
+      for (let i = 1; i < state.photos.length; i++) {
+        btn.querySelector('.btn-label').textContent = 'Saving photo ' + (i + 1) + ' of ' + state.photos.length + '…';
+        try {
+          const extra = new FormData();
+          extra.append('csrf_token', studio.dataset.csrf);
+          extra.append('design_id', data.design_id);
+          const photo = await shrinkForUpload(state.photos[i].file);
+          extra.append('source_photo', photo, photo.name || 'photo.jpg');
+          await fetch(studio.dataset.photoUrl, { method: 'POST', body: extra, credentials: 'same-origin' });
+        } catch (_) { /* the print file already has this photo in it */ }
+      }
       window.location.href = studio.dataset.cartUrl;
     } catch (err) {
       showError(err.message);

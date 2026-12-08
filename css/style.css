@@ -1373,6 +1373,18 @@ details.order-details ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: .
   border: 1px solid var(--border); border-radius: .75rem; background: var(--card);
   box-shadow: 0 12px 28px -12px oklch(0 0 0 / 0.18), 0 2px 6px -2px oklch(0 0 0 / 0.06);
 }
+/* Admin > Designs: the print file and the customer's full photo side by side. */
+.design-files { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; align-items: start; }
+.design-files.is-single { grid-template-columns: 1fr; }
+.design-file { display: grid; gap: .4rem; margin: 0; }
+.design-file img { width: 100%; border-radius: .5rem; background: var(--muted); outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.design-file img.is-original { aspect-ratio: auto; max-height: 22rem; object-fit: contain; }
+.design-originals { display: grid; gap: .4rem; }
+.design-originals p { margin: 0; }
+.design-originals ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.design-originals a { display: block; border-radius: .375rem; }
+.review-card .design-originals img { aspect-ratio: 1; object-fit: cover; border-radius: .375rem; outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.design-file figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem; font-size: .8rem; font-weight: 600; }
 /* Admin > Products: restock a case from the list, or every case at once. */
 .restock-btn { min-height: 32px; padding: .2rem .5rem; color: var(--primary-strong); font-weight: 700; }
 .restock-pop { right: auto; left: 0; min-width: 16rem; gap: .5rem; padding: .75rem; }

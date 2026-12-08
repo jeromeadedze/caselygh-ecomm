@@ -103,7 +103,7 @@ class OrderClass extends Database
 
     public function getOrderItems($orderId)
     {
-        $sql = "SELECT od.*, v.product_id, p.product_image, d.design_image, d.status AS design_status
+        $sql = "SELECT od.*, v.product_id, p.product_image, d.design_image, d.source_image, d.status AS design_status
                 FROM finals_orderdetails od
                 LEFT JOIN finals_product_variants v ON v.variant_id = od.variant_id
                 LEFT JOIN finals_products p ON p.product_id = v.product_id

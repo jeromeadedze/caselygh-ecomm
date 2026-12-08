@@ -31,6 +31,19 @@ class CustomDesignClass extends Database
         return $this->fetchAll($sql, [$customerId]);
     }
 
+    // Adds one more original photo to a design (collages have several).
+    public function addSourceImage($designId, $filename)
+    {
+        return $this->execute("UPDATE finals_custom_designs SET source_image = CONCAT_WS(',', NULLIF(source_image, ''), ?) WHERE design_id = ?", [$filename, $designId]);
+    }
+
+    // Seconds since the design was saved, measured by the database's own clock.
+    public function secondsSinceCreated($designId)
+    {
+        $row = $this->fetchOne("SELECT TIMESTAMPDIFF(SECOND, created_at, NOW()) AS age FROM finals_custom_designs WHERE design_id = ?", [$designId]);
+        return $row ? (int) $row['age'] : PHP_INT_MAX;
+    }
+
     public function getDesign($designId)
     {
         $sql = "SELECT d.*, m.model_name, b.brand_name, c.customer_name, c.customer_email

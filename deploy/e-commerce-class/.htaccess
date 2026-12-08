@@ -1,0 +1,4 @@
+# Upload this file to the e-commerce-class folder on the server (next to the casely folder).
+# Stops the server listing the folder's files, and opens index.php instead.
+Options -Indexes
+DirectoryIndex index.php

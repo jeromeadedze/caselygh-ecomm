@@ -8,6 +8,7 @@ $admin_page = 'orders';
 require_once __DIR__ . '/../layout/header.php';
 require_once __DIR__ . '/../../controllers/OrderController.php';
 require_once __DIR__ . '/../../controllers/DeliveryController.php';
+require_once __DIR__ . '/../../controllers/CustomDesignController.php';
 
 $orderCtrl = new OrderController();
 // Opens on "To do": paid orders that still need printing or delivery.
@@ -103,6 +104,9 @@ $actionForm = function ($order, $toStatus, $label, $class, $confirm = null) use 
                                             <?php if ($item['design_id']): ?>
                                                 <span class="order-item-links">
                                                     <a href="<?php echo $ROOT_DIR; ?>/actions/design_image_action.php?id=<?php echo (int) $item['design_id']; ?>&amp;download=1" class="text-link">Print file</a>
+                                                    <?php $nSources = count(CustomDesignController::sourceList($item)); ?>
+                                                    <?php if ($nSources === 1): ?><a href="<?php echo $ROOT_DIR; ?>/actions/design_image_action.php?id=<?php echo (int) $item['design_id']; ?>&amp;source=1&amp;download=1" class="text-link">Original photo</a>
+                                                    <?php elseif ($nSources > 1): ?><a href="designs.php?status=<?php echo e($item['design_status']); ?>#design-<?php echo (int) $item['design_id']; ?>" class="text-link"><?php echo $nSources; ?> original photos</a><?php endif; ?>
                                                     <a href="designs.php?status=<?php echo e($item['design_status']); ?>" class="text-link">Design <?php echo e($item['design_status']); ?></a>
                                                 </span>
                                             <?php endif; ?>

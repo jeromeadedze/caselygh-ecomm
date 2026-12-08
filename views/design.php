@@ -92,6 +92,7 @@ define('MAX_STUDIO_PHOTOS', 36);
      data-base-price="<?php echo (float) CUSTOM_CASE_PRICE; ?>"
      data-tough-extra="<?php echo (float) TOUGH_EXTRA; ?>"
      data-save-url="<?php echo $ROOT_DIR; ?>/actions/save_design_action.php"
+     data-photo-url="<?php echo $ROOT_DIR; ?>/actions/add_design_photo_action.php"
      data-cart-url="<?php echo $ROOT_DIR; ?>/views/cart.php"
      data-max-photos="<?php echo MAX_STUDIO_PHOTOS; ?>"
      data-logged-in="<?php echo is_logged_in() ? '1' : '0'; ?>"

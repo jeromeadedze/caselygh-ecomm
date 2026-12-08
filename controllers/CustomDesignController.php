@@ -57,6 +57,44 @@ class CustomDesignController
         return $id ? ['success' => true, 'design_id' => $id] : ['success' => false, 'error' => 'Unable to save your design. Try again.'];
     }
 
+    const MAX_PHOTOS = 36;
+
+    // A design's original photos, in collage order. source_image holds "a.jpg,b.jpg,…".
+    public static function sourceList($design)
+    {
+        return array_values(array_filter(explode(',', (string) ($design['source_image'] ?? ''))));
+    }
+
+    /**
+     * Save one more original photo for a collage, straight after the design itself.
+     * Only the person who made the design can add to it, and only within 30 minutes.
+     * Returns ['success' => bool, 'error' => string]
+     */
+    public function addSourcePhoto($designId, $file, $cartKey, $customerId)
+    {
+        $design = $this->designModel->getDesign((int) $designId);
+        if (!$design || !$this->canView($design, $cartKey, $customerId, false)
+            || $this->designModel->secondsSinceCreated((int) $designId) > 1800) {
+            return ['success' => false, 'error' => 'That design can no longer be changed.'];
+        }
+        if (count(self::sourceList($design)) >= self::MAX_PHOTOS) {
+            return ['success' => false, 'error' => 'A design keeps up to ' . self::MAX_PHOTOS . ' photos.'];
+        }
+        $saved = save_uploaded_image($file, PRIVATE_UPLOAD_DIR . '/sources');
+        if (!$saved['success']) {
+            return $saved;
+        }
+        try {
+            $this->designModel->addSourceImage((int) $designId, $saved['filename']);
+        } catch (Exception $e) {
+            // Usually the 2026_12_08_collage_originals migration hasn't been run, so the list is too long to store.
+            error_log('Casely collage originals: ' . $e->getMessage());
+            @unlink(PRIVATE_UPLOAD_DIR . '/sources/' . $saved['filename']);
+            return ['success' => false, 'error' => 'Unable to keep this photo.'];
+        }
+        return ['success' => true];
+    }
+
     public function getDesignsByCustomer($customerId, $limit = 50)
     {
         return $this->designModel->getDesignsByCustomer($customerId, $limit);
