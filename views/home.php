@@ -6,7 +6,7 @@
 // Prices come from core/app_config.php and the FAQ from data/policies, so the
 // page always says what the shop actually does.
 $page_description = 'Design a phone case with your photos or name and see it live on your exact phone. From ' . ghs(CUSTOM_CASE_PRICE) . ', pay with MoMo or card, delivered within Ghana.';
-$page_image = APP_URL . '/images/site/hero_case_ring.jpg';
+$page_image = site_url() . '/images/site/hero_case_ring.jpg';
 require_once __DIR__ . '/layout/header.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/DeliveryController.php';

@@ -176,6 +176,28 @@ function root_dir()
     return defined('ROOT_DIR') ? ROOT_DIR : '..';
 }
 
+// Full web address of the site's root folder, worked out from the request itself
+// (e.g. http://169.239.251.102:442/~jerome.adedze/e-commerce-class/casely), so links
+// sent to outside services such as Paystack always come back to the site the
+// customer is on. Falls back to APP_URL when there is no web request.
+function site_url()
+{
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    $script = realpath($_SERVER['SCRIPT_FILENAME'] ?? '');
+    $root = realpath(__DIR__ . '/..');
+    if ($host === '' || !$script || !$root || strpos($script, $root) !== 0) {
+        return rtrim(APP_URL, '/');
+    }
+    $inApp = str_replace('\\', '/', substr($script, strlen($root)));   // e.g. /actions/checkout_action.php
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    if ($inApp === '' || substr($scriptName, -strlen($inApp)) !== $inApp) {
+        return rtrim(APP_URL, '/');
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    return ($https ? 'https' : 'http') . '://' . $host . substr($scriptName, 0, -strlen($inApp));
+}
+
 function redirect($location)
 {
     header("Location: " . $location);

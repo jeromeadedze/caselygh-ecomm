@@ -38,7 +38,7 @@ class PaymentController
             'amount' => (int) round($order['total'] * 100), // pesewas
             'currency' => 'GHS',
             'reference' => $reference,
-            'callback_url' => APP_URL . '/actions/paystack_callback_action.php',
+            'callback_url' => site_url() . '/actions/paystack_callback_action.php',
             'channels' => ['mobile_money', 'card'],
             'metadata' => [
                 'order_id' => $order['order_id'],
