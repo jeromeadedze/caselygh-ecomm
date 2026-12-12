@@ -205,7 +205,7 @@ CREATE TABLE IF NOT EXISTS `finals_custom_designs` (
   `model_id` int(11) NOT NULL,
   `case_type` enum('Standard','Tough') NOT NULL DEFAULT 'Standard',
   `design_image` varchar(255) NOT NULL,
-  `source_image` varchar(255) DEFAULT NULL,
+  `source_image` TEXT DEFAULT NULL, -- comma-separated file names (collages keep every original photo)
   `design_text` varchar(30) DEFAULT NULL,
   `settings` text DEFAULT NULL,
   `price` decimal(10,2) NOT NULL,
