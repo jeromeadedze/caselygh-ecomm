@@ -101,6 +101,9 @@ class CustomerController
         if (strlen($pass) < 8 || !preg_match('/[A-Za-z]/', $pass) || !preg_match('/\d/', $pass)) {
             return 'Your password needs at least 8 characters, including a letter and a number.';
         }
+        if (strlen($pass) > 72) {
+            return 'Use 72 characters or fewer for your password.';
+        }
         if ($pass !== $confirm) {
             return 'The two passwords do not match.';
         }
@@ -113,14 +116,32 @@ class CustomerController
         $name = trim($name);
         $contact = trim($contact);
         $city = trim($city);
-        if ($name === '' || $contact === '' || $city === '') {
-            return ['success' => false, 'error' => 'Fill in your name, phone number and town.'];
+        $fail = function ($field, $error) {
+            return ['success' => false, 'field' => $field, 'error' => $error];
+        };
+        if ($name === '') {
+            return $fail('customer_name', 'Enter your full name.');
         }
-        if (mb_strlen($name) > 100 || mb_strlen($city) > 60) {
-            return ['success' => false, 'error' => 'Use up to 100 characters for your name and 60 for your town.'];
+        if (mb_strlen($name) > 100) {
+            return $fail('customer_name', 'Use 100 characters or fewer for your name.');
         }
-        if (!preg_match('/^\+?\d{9,15}$/', preg_replace('/[\s-]/', '', $contact)) || strlen($contact) > 20) {
-            return ['success' => false, 'error' => 'Enter a valid phone number, e.g. 024 123 4567.'];
+        if (!preg_match('/\p{L}/u', $name)) {
+            return $fail('customer_name', 'Use letters in your name.');
+        }
+        if ($contact === '') {
+            return $fail('customer_contact', 'Enter your phone number.');
+        }
+        if (strlen($contact) > 20 || !preg_match('/^\+?\d{9,15}$/', preg_replace('/[\s-]/', '', $contact))) {
+            return $fail('customer_contact', 'Enter a phone number like 024 123 4567.');
+        }
+        if ($city === '') {
+            return $fail('customer_city', 'Enter your town or city.');
+        }
+        if (mb_strlen($city) > 60) {
+            return $fail('customer_city', 'Use 60 characters or fewer for your town.');
+        }
+        if (!preg_match('/\p{L}/u', $city)) {
+            return $fail('customer_city', 'Use letters in your town or city.');
         }
         $this->customerModel->updateDetails($id, $name, $contact, $city);
         return ['success' => true];
@@ -130,18 +151,27 @@ class CustomerController
     public function changeEmail($id, $newEmail, $currentPass)
     {
         $newEmail = strtolower(trim($newEmail));
-        $user = $this->customerModel->getAuthById($id);
-        if (!$user || !password_verify($currentPass, $user['customer_pass'])) {
-            return ['success' => false, 'error' => 'Your current password is not right. Check it and try again.'];
+        $fail = function ($field, $error) {
+            return ['success' => false, 'field' => $field, 'error' => $error];
+        };
+        if ($newEmail === '') {
+            return $fail('customer_email', 'Enter your new email address.');
         }
         if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL) || strlen($newEmail) > 100) {
-            return ['success' => false, 'error' => 'Enter a valid email address, like name@example.com.'];
+            return $fail('customer_email', 'Enter an email address like name@example.com.');
         }
-        if ($newEmail === strtolower($user['customer_email'])) {
-            return ['success' => false, 'error' => 'That is already your email address.'];
+        $user = $this->customerModel->getAuthById($id);
+        if ($user && $newEmail === strtolower($user['customer_email'])) {
+            return $fail('customer_email', 'That is already your email address.');
+        }
+        if ($currentPass === '') {
+            return $fail('current_pass', 'Enter your current password.');
+        }
+        if (!$user || !password_verify($currentPass, $user['customer_pass'])) {
+            return $fail('current_pass', 'Your current password is not right. Check it and try again.');
         }
         if ($this->customerModel->emailExists($newEmail)) {
-            return ['success' => false, 'error' => 'Another account already uses that email.'];
+            return $fail('customer_email', 'Another account already uses that email.');
         }
         $this->customerModel->updateEmail($id, $newEmail);
         return ['success' => true, 'old_email' => $user['customer_email'], 'name' => $user['customer_name']];
@@ -149,12 +179,30 @@ class CustomerController
 
     public function changePassword($id, $currentPass, $newPass, $confirm)
     {
+        $fail = function ($field, $error) {
+            return ['success' => false, 'field' => $field, 'error' => $error];
+        };
+        if ($currentPass === '') {
+            return $fail('current_pass', 'Enter your current password.');
+        }
         $user = $this->customerModel->getAuthById($id);
         if (!$user || !password_verify($currentPass, $user['customer_pass'])) {
-            return ['success' => false, 'error' => 'Your current password is not right. Check it and try again.'];
+            return $fail('current_pass', 'Your current password is not right. Check it and try again.');
         }
-        if ($problem = self::passwordProblem($newPass, $confirm)) {
-            return ['success' => false, 'error' => $problem];
+        if ($newPass === '') {
+            return $fail('customer_pass', 'Enter a new password.');
+        }
+        if ($newPass === $currentPass) {
+            return $fail('customer_pass', 'Choose a new password that is different from your current one.');
+        }
+        if ($problem = self::passwordProblem($newPass, $newPass)) {
+            return $fail('customer_pass', $problem);
+        }
+        if ($confirm === '') {
+            return $fail('confirm_pass', 'Type your new password again.');
+        }
+        if ($newPass !== $confirm) {
+            return $fail('confirm_pass', 'The two passwords do not match.');
         }
         $this->customerModel->updatePassword($id, $newPass);
         return ['success' => true, 'user' => $user];

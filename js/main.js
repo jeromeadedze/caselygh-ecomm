@@ -74,6 +74,13 @@
       const other = el.form.elements[el.dataset.match];
       if (other && value && el.value !== other.value) return el.dataset.msgMatch || 'These don’t match.';
     }
+    if (el.dataset.differ) {
+      const other = el.form.elements[el.dataset.differ];
+      if (other && value && el.value === other.value) return el.dataset.msgDiffer || 'Use something different.';
+    }
+    if (el.dataset.notValue && value && value.toLowerCase() === el.dataset.notValue.toLowerCase()) {
+      return el.dataset.msgNotValue || 'Use something different.';
+    }
     return '';
   };
   let errorCount = 0;
@@ -108,8 +115,10 @@
   const fieldsOf = (f) => [...f.elements].filter((el) => el.willValidate && !el.disabled && el.type !== 'hidden'
     && (el.type !== 'radio' || f.elements[el.name][0] === el || f.elements[el.name] === el) // one check per radio group
     && (el.required || el.minLength > 0 || el.maxLength > 0 || el.pattern || el.min || el.max
-      || el.type === 'email' || el.type === 'number' || el.dataset.rule || el.dataset.match));
+      || el.type === 'email' || el.type === 'number' || el.dataset.rule || el.dataset.match || el.dataset.differ));
   document.querySelectorAll('form').forEach((f) => { if (checkable(f) && fieldsOf(f).length) f.noValidate = true; });
+  // A problem the server sent back sits under its field already; it goes once the field is fixed.
+  document.querySelectorAll('[data-server-error]').forEach((el) => { el._errorNote = document.getElementById(el.dataset.serverError); });
   // Runs before any other submit handler, so a form with a problem is never sent.
   document.addEventListener('submit', (e) => {
     const f = e.target;
@@ -125,8 +134,10 @@
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (el._errorNote && !el._errorNote.hidden) check(el);
-    const twin = el.form && el.form.querySelector('[data-match="' + el.name + '"]');
-    if (twin && twin._errorNote && !twin._errorNote.hidden) check(twin);
+    if (!el.form) return;
+    el.form.querySelectorAll('[data-match="' + el.name + '"], [data-differ="' + el.name + '"]').forEach((twin) => {
+      if (twin._errorNote && !twin._errorNote.hidden) check(twin);
+    });
   });
   document.addEventListener('focusout', (e) => {
     const el = e.target;

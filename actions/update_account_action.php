@@ -27,9 +27,10 @@ verify_csrf();
 
 $customers = new CustomerController();
 $id = get_user_id();
-$back = '../views/account.php#settings';
+$form = $_POST['form'] ?? '';
+$back = '../views/account.php#' . (in_array($form, ['details', 'password', 'email', 'newsletter'], true) ? 'settings-' . $form : 'settings');
 
-switch ($_POST['form'] ?? '') {
+switch ($form) {
     case 'details':
         $result = $customers->updateDetails($id, $_POST['customer_name'] ?? '', $_POST['customer_contact'] ?? '', $_POST['customer_city'] ?? '');
         if ($result['success']) {
@@ -92,7 +93,17 @@ switch ($_POST['form'] ?? '') {
 }
 
 if (!$result['success']) {
-    $_SESSION['error'] = $result['error'];
-    $_SESSION['account_form'] = $_POST['form'] ?? '';
+    if (!empty($result['field'])) {
+        // Shown under the field that needs fixing, with what was typed kept (never passwords).
+        $keep = ['details' => ['customer_name', 'customer_contact', 'customer_city'], 'email' => ['customer_email']][$form] ?? [];
+        $_SESSION['account_error'] = [
+            'form' => $form,
+            'field' => $result['field'],
+            'message' => $result['error'],
+            'old' => array_intersect_key(array_map(fn($v) => is_string($v) ? $v : '', $_POST), array_flip($keep)),
+        ];
+    } else {
+        $_SESSION['error'] = $result['error'];
+    }
 }
 redirect($back);
