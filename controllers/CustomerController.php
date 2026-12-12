@@ -9,6 +9,8 @@
  * AI-assisted sections:
  * - The pass-through methods for the admin Customers page.
  * - Guest checkout: guestCheckout(), and letting a past guest register with the same email.
+ * - Password reset: signed reset links that expire after an hour and stop working once used.
+ * - Account settings: changing name, phone, town, email and password from My account.
  *
  * Independently developed:
  * - My lab work: register, login and the customer lookups.
@@ -42,11 +44,8 @@ class CustomerController
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return ['success' => false, 'error' => 'Enter a valid email address.'];
         }
-        if (strlen($pass) < 8 || !preg_match('/[A-Za-z]/', $pass) || !preg_match('/\d/', $pass)) {
-            return ['success' => false, 'error' => 'Your password needs at least 8 characters, including a letter and a number.'];
-        }
-        if ($pass !== $confirm) {
-            return ['success' => false, 'error' => 'The two passwords do not match.'];
+        if ($problem = self::passwordProblem($pass, $confirm)) {
+            return ['success' => false, 'error' => $problem];
         }
         if (!preg_match('/^\+?\d{9,15}$/', preg_replace('/[\s-]/', '', $contact))) {
             return ['success' => false, 'error' => 'Enter a valid phone number, e.g. 024 123 4567.'];
@@ -94,6 +93,125 @@ class CustomerController
             mb_substr(trim($contact), 0, 20), mb_substr(trim($city), 0, 60), 3);
         return $id ? ['success' => true, 'customer_id' => $id]
                    : ['success' => false, 'error' => 'We could not start your order. Try again.'];
+    }
+
+    // Same password rules for sign-up and reset. Returns an error message, or null when fine.
+    public static function passwordProblem($pass, $confirm)
+    {
+        if (strlen($pass) < 8 || !preg_match('/[A-Za-z]/', $pass) || !preg_match('/\d/', $pass)) {
+            return 'Your password needs at least 8 characters, including a letter and a number.';
+        }
+        if ($pass !== $confirm) {
+            return 'The two passwords do not match.';
+        }
+        return null;
+    }
+
+    // ---------- Account settings (My account) ----------
+    public function updateDetails($id, $name, $contact, $city)
+    {
+        $name = trim($name);
+        $contact = trim($contact);
+        $city = trim($city);
+        if ($name === '' || $contact === '' || $city === '') {
+            return ['success' => false, 'error' => 'Fill in your name, phone number and town.'];
+        }
+        if (mb_strlen($name) > 100 || mb_strlen($city) > 60) {
+            return ['success' => false, 'error' => 'Use up to 100 characters for your name and 60 for your town.'];
+        }
+        if (!preg_match('/^\+?\d{9,15}$/', preg_replace('/[\s-]/', '', $contact)) || strlen($contact) > 20) {
+            return ['success' => false, 'error' => 'Enter a valid phone number, e.g. 024 123 4567.'];
+        }
+        $this->customerModel->updateDetails($id, $name, $contact, $city);
+        return ['success' => true];
+    }
+
+    // Changing the login email needs the current password.
+    public function changeEmail($id, $newEmail, $currentPass)
+    {
+        $newEmail = strtolower(trim($newEmail));
+        $user = $this->customerModel->getAuthById($id);
+        if (!$user || !password_verify($currentPass, $user['customer_pass'])) {
+            return ['success' => false, 'error' => 'Your current password is not right. Check it and try again.'];
+        }
+        if (!filter_var($newEmail, FILTER_VALIDATE_EMAIL) || strlen($newEmail) > 100) {
+            return ['success' => false, 'error' => 'Enter a valid email address, like name@example.com.'];
+        }
+        if ($newEmail === strtolower($user['customer_email'])) {
+            return ['success' => false, 'error' => 'That is already your email address.'];
+        }
+        if ($this->customerModel->emailExists($newEmail)) {
+            return ['success' => false, 'error' => 'Another account already uses that email.'];
+        }
+        $this->customerModel->updateEmail($id, $newEmail);
+        return ['success' => true, 'old_email' => $user['customer_email'], 'name' => $user['customer_name']];
+    }
+
+    public function changePassword($id, $currentPass, $newPass, $confirm)
+    {
+        $user = $this->customerModel->getAuthById($id);
+        if (!$user || !password_verify($currentPass, $user['customer_pass'])) {
+            return ['success' => false, 'error' => 'Your current password is not right. Check it and try again.'];
+        }
+        if ($problem = self::passwordProblem($newPass, $confirm)) {
+            return ['success' => false, 'error' => $problem];
+        }
+        $this->customerModel->updatePassword($id, $newPass);
+        return ['success' => true, 'user' => $user];
+    }
+
+    // ---------- Password reset ----------
+    // A reset link is "id.expiry.signature". The signature covers the current password hash,
+    // so the link stops working as soon as the password changes (one use), and after an hour.
+    // No extra database table is needed.
+    private const RESET_SECONDS = 3600;
+
+    private static function resetSignature($id, $expires, $passHash)
+    {
+        $secret = defined('APP_SECRET') && APP_SECRET !== ''
+            ? APP_SECRET
+            : hash('sha256', DB_PASS . '|' . DB_NAME . '|' . (defined('PAYSTACK_SECRET_KEY') ? PAYSTACK_SECRET_KEY : ''));
+        return hash_hmac('sha256', $id . '|' . $expires . '|' . $passHash, $secret);
+    }
+
+    // Returns ['user' => [...], 'token' => '...'] for a known email, or null.
+    public function createResetToken($email)
+    {
+        $user = $this->customerModel->getCustomerByEmail(strtolower(trim($email)));
+        if (!$user) {
+            return null;
+        }
+        $expires = time() + self::RESET_SECONDS;
+        $token = $user['customer_id'] . '.' . $expires . '.' . self::resetSignature($user['customer_id'], $expires, $user['customer_pass']);
+        unset($user['customer_pass']);
+        return ['user' => $user, 'token' => $token];
+    }
+
+    // Returns the customer for a valid, unexpired, unused link, or null.
+    public function checkResetToken($token)
+    {
+        if (!is_string($token) || !preg_match('/^(\d+)\.(\d+)\.([a-f0-9]{64})$/', $token, $m) || (int) $m[2] < time()) {
+            return null;
+        }
+        $user = $this->customerModel->getAuthById((int) $m[1]);
+        if (!$user || !hash_equals(self::resetSignature($user['customer_id'], $m[2], $user['customer_pass']), $m[3])) {
+            return null;
+        }
+        unset($user['customer_pass']);
+        return $user;
+    }
+
+    public function resetPassword($token, $pass, $confirm)
+    {
+        $user = $this->checkResetToken($token);
+        if (!$user) {
+            return ['success' => false, 'expired' => true, 'error' => 'This reset link has expired or was already used. Ask for a new one.'];
+        }
+        if ($problem = self::passwordProblem($pass, $confirm)) {
+            return ['success' => false, 'error' => $problem];
+        }
+        $this->customerModel->updatePassword($user['customer_id'], $pass);
+        return ['success' => true, 'user' => $user];
     }
 
     // Brute-force protection: 5 failed tries locks login for 10 minutes (per session).

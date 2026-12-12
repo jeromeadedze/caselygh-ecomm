@@ -8,6 +8,8 @@
  * AI-assisted sections:
  * - The admin Customers queries: search, per-customer totals, sign-ups by month and top cities.
  * - Guest checkout: turning a guest record into a full account, and counting guests as customers.
+ * - Password reset: reading a customer's password hash by id and saving a new password.
+ * - Account settings: saving a customer's name, phone, town and email.
  *
  * Independently developed:
  * - My lab work: register, email check, find by email or id, list and count.
@@ -44,6 +46,30 @@ class CustomerClass extends Database
         $sql = "UPDATE finals_customer SET customer_name = ?, customer_pass = ?, customer_contact = ?, customer_city = ?, user_role = 2
                 WHERE customer_id = ? AND user_role = 3";
         return $this->execute($sql, [$name, password_hash($pass, PASSWORD_BCRYPT), $contact, $city, $id]);
+    }
+
+    // Includes the password hash: only used to check password reset links.
+    public function getAuthById($id)
+    {
+        return $this->fetchOne("SELECT customer_id, customer_name, customer_email, customer_pass, user_role FROM finals_customer WHERE customer_id = ?", [$id]);
+    }
+
+    // New password from a reset link. A guest (role 3) who sets a password becomes a full account.
+    public function updatePassword($id, $pass)
+    {
+        $sql = "UPDATE finals_customer SET customer_pass = ?, user_role = IF(user_role = 3, 2, user_role) WHERE customer_id = ?";
+        return $this->execute($sql, [password_hash($pass, PASSWORD_BCRYPT), $id]);
+    }
+
+    public function updateDetails($id, $name, $contact, $city)
+    {
+        $sql = "UPDATE finals_customer SET customer_name = ?, customer_contact = ?, customer_city = ? WHERE customer_id = ?";
+        return $this->execute($sql, [$name, $contact, $city, $id]);
+    }
+
+    public function updateEmail($id, $email)
+    {
+        return $this->execute("UPDATE finals_customer SET customer_email = ? WHERE customer_id = ?", [$email, $id]);
     }
 
     // Includes the password hash: only used by login.

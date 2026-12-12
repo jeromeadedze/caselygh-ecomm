@@ -9,6 +9,7 @@
  * AI-assisted sections:
  * - Use site_url() for the callback, and customer-friendly error messages (Paystack's wording now goes
  *   to the log).
+ * - Sending the receipt email once a payment is confirmed.
  *
  * Independently developed:
  * - The Paystack integration: starting payments, verifying them with Paystack, and the webhook.
@@ -122,6 +123,9 @@ class PaymentController
                 $products->decreaseStock($item['variant_id'], $item['qty']);
             }
         }
+        // Receipt with the invoice and tracking link. Never blocks the payment.
+        require_once __DIR__ . '/OrderMailer.php';
+        (new OrderMailer())->sendInvoice($orderId);
     }
 
     protected function request($method, $path, ?array $body = null)

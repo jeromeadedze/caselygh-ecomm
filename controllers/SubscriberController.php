@@ -58,6 +58,11 @@ class SubscriberController
         return $this->model->countSubscribed();
     }
 
+    public function unsubscribeEmail($email)
+    {
+        return $this->model->unsubscribeEmail(mb_strtolower(trim((string) $email)));
+    }
+
     public function unsubscribe($subscriberId)
     {
         return $this->model->unsubscribe((int) $subscriberId);

@@ -2,11 +2,11 @@
 /*
  * What this file does: Form handler: logs a customer in, keeps their guest cart, then sends them on.
  *
- * AI Contribution: 0%
- * Independent Contribution: 100%
+ * AI Contribution: 5%
+ * Independent Contribution: 95%
  *
  * AI-assisted sections:
- * - None. I wrote this file myself.
+ * - The "Welcome back" message shown after logging in.
  *
  * Independently developed:
  * - My lab work: the whole handler.
@@ -38,6 +38,7 @@ if (!$result['success']) {
 
 login_user($result['user']);
 (new CartController())->attachCustomer(get_cart_key(), get_user_id());
+$_SESSION['success'] = "Welcome back, " . strtok($result['user']['customer_name'], ' ') . "! You're logged in.";
 
 // Admins go to the dashboard; customers go back to where they were heading.
 if (is_admin()) {

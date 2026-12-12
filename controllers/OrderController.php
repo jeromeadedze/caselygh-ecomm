@@ -7,7 +7,7 @@
  * Independent Contribution: 20%
  *
  * AI-assisted sections:
- * - Writing the rules from my instructions.
+ * - Writing the rules from my instructions, including the customer email when the status changes.
  *
  * Independently developed:
  * - Deciding what it should do and how it should behave.
@@ -144,7 +144,16 @@ class OrderController
         if (in_array($status, self::STEPS, true) && !$this->orderModel->hasSuccessfulPayment($orderId)) {
             return false;
         }
-        return $this->orderModel->updateStatus($orderId, $status);
+        $order = $this->orderModel->getOrder($orderId);
+        $reachedBefore = array_key_exists($status, $this->orderModel->getStatusDates($orderId));
+        $ok = $this->orderModel->updateStatus($orderId, $status);
+        // Email the customer the first time an order reaches a step. Moving an order back
+        // and forward again, or saving the same status, sends nothing.
+        if ($ok && $order && $order['order_status'] !== $status && !$reachedBefore) {
+            require_once __DIR__ . '/OrderMailer.php';
+            (new OrderMailer())->sendStatusUpdate($orderId, $status);
+        }
+        return $ok;
     }
 
     public function createPayment($orderId, $reference, $amount)

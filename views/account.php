@@ -6,6 +6,7 @@
  * Independent Contribution: 20%
  *
  * AI-assisted sections:
+ * - The Account settings section: details, password, email and email-list forms.
  * - Writing the page from my instructions.
  *
  * Independently developed:
@@ -19,6 +20,8 @@ require_once __DIR__ . '/layout/header.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 require_once __DIR__ . '/../controllers/CommunityController.php';
 require_once __DIR__ . '/../controllers/DraftController.php';
+require_once __DIR__ . '/../controllers/CustomerController.php';
+require_once __DIR__ . '/../controllers/SubscriberController.php';
 
 $orderCtrl = new OrderController();
 $orders = $orderCtrl->getOrdersByCustomer(get_user_id());
@@ -26,6 +29,8 @@ $communityCtrl = new CommunityController();
 $posts = $communityCtrl->getPostsByCustomer(get_user_id());
 $rewardCodes = $communityCtrl->getUsableRewardCodes(get_user_id());
 $drafts = (new DraftController())->getDrafts(get_user_id());
+$me = (new CustomerController())->getCustomerById(get_user_id());
+$onList = (new SubscriberController())->isSubscribed($me['customer_email']);
 ?>
 
 <div class="container container-narrow page">
@@ -34,7 +39,10 @@ $drafts = (new DraftController())->getDrafts(get_user_id());
             <p class="script script-lg">Hi, <?php echo e(strtok($_SESSION['customer_name'], ' ')); ?></p>
             <h1 class="display-md">My account</h1>
         </div>
-        <a href="<?php echo $ROOT_DIR; ?>/logout.php" class="btn btn-outline btn-sm">Log out</a>
+        <div class="button-row account-actions">
+            <a href="#settings" class="btn btn-outline btn-sm">Account settings</a>
+            <a href="<?php echo $ROOT_DIR; ?>/logout.php" class="btn btn-outline btn-sm">Log out</a>
+        </div>
     </div>
 
     <?php if ($rewardCodes): ?>
@@ -128,6 +136,80 @@ $drafts = (new DraftController())->getDrafts(get_user_id());
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
+    </section>
+
+    <section class="section" id="settings">
+        <h2 class="section-title">Account settings</h2>
+        <div class="settings-grid">
+            <form action="<?php echo $ROOT_DIR; ?>/actions/update_account_action.php" method="POST" class="form-card" data-pending="Saving…">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="form" value="details">
+                <h3 class="section-title-sm">Your details</h3>
+                <label class="field">
+                    <span>Full name</span>
+                    <input type="text" name="customer_name" class="input" required maxlength="100" autocomplete="name" value="<?php echo e($me['customer_name']); ?>">
+                </label>
+                <label class="field">
+                    <span>Phone number</span>
+                    <input type="tel" name="customer_contact" class="input" required maxlength="20" data-rule="phone" autocomplete="tel" placeholder="024 123 4567" value="<?php echo e($me['customer_contact']); ?>">
+                </label>
+                <label class="field">
+                    <span>Town or city</span>
+                    <input type="text" name="customer_city" class="input" required maxlength="60" autocomplete="address-level2" value="<?php echo e($me['customer_city']); ?>">
+                </label>
+                <p class="field-note">We fill these in for you at checkout.</p>
+                <button type="submit" class="btn btn-primary">Save details</button>
+            </form>
+
+            <form action="<?php echo $ROOT_DIR; ?>/actions/update_account_action.php" method="POST" class="form-card" data-pending="Saving…">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="form" value="password">
+                <h3 class="section-title-sm">Change password</h3>
+                <label class="field">
+                    <span>Current password</span>
+                    <input type="password" name="current_pass" class="input" required autocomplete="current-password">
+                </label>
+                <label class="field">
+                    <span>New password</span>
+                    <input type="password" name="customer_pass" class="input" required minlength="8" data-rule="password" autocomplete="new-password" aria-describedby="new-pass-hint">
+                </label>
+                <p class="field-note" id="new-pass-hint">At least 8 characters, with a letter and a number.</p>
+                <label class="field">
+                    <span>Confirm new password</span>
+                    <input type="password" name="confirm_pass" class="input" required data-match="customer_pass" data-msg-missing="Type your new password again." data-msg-match="The two passwords don’t match." autocomplete="new-password">
+                </label>
+                <button type="submit" class="btn btn-primary">Change password</button>
+                <p class="muted small">Forgot your current password? <a href="<?php echo $ROOT_DIR; ?>/views/forgot_password.php" class="text-link">Get a reset link by email</a></p>
+            </form>
+
+            <form action="<?php echo $ROOT_DIR; ?>/actions/update_account_action.php" method="POST" class="form-card" data-pending="Saving…">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="form" value="email">
+                <h3 class="section-title-sm">Email address</h3>
+                <p class="muted small">You log in with <strong><?php echo e($me['customer_email']); ?></strong>. Receipts and order updates go here.</p>
+                <label class="field">
+                    <span>New email</span>
+                    <input type="email" name="customer_email" class="input" required maxlength="100" autocomplete="email" placeholder="name@example.com">
+                </label>
+                <label class="field">
+                    <span>Current password</span>
+                    <input type="password" name="current_pass" class="input" required autocomplete="current-password">
+                </label>
+                <button type="submit" class="btn btn-primary">Change email</button>
+            </form>
+
+            <form action="<?php echo $ROOT_DIR; ?>/actions/update_account_action.php" method="POST" class="form-card" data-pending="Saving…">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="form" value="newsletter">
+                <h3 class="section-title-sm">Emails from Casely</h3>
+                <label class="check-row">
+                    <input type="checkbox" name="subscribe" value="1" <?php echo $onList ? 'checked' : ''; ?>>
+                    <span>Send me new designs and offers</span>
+                </label>
+                <p class="field-note">You'll always get receipts and order updates, whatever you choose here.</p>
+                <button type="submit" class="btn btn-outline">Save choice</button>
+            </form>
+        </div>
     </section>
 </div>
 

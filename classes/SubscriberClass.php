@@ -50,6 +50,12 @@ class SubscriberClass extends Database
         return (int) ($row['total'] ?? 0);
     }
 
+    // A customer turning off emails from their account page.
+    public function unsubscribeEmail($email)
+    {
+        return $this->execute("UPDATE finals_email_subscribers SET status = 'unsubscribed' WHERE email = ?", [$email]);
+    }
+
     public function unsubscribe($subscriberId)
     {
         return $this->executeCount("UPDATE finals_email_subscribers SET status = 'unsubscribed' WHERE subscriber_id = ? AND status = 'subscribed'", [$subscriberId]) > 0;

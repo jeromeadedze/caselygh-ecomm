@@ -2,11 +2,11 @@
 /*
  * What this file does: Form handler: creates an account, logs it in and keeps the guest cart.
  *
- * AI Contribution: 0%
- * Independent Contribution: 100%
+ * AI Contribution: 15%
+ * Independent Contribution: 85%
  *
  * AI-assisted sections:
- * - None. I wrote this file myself.
+ * - Sending the welcome email after sign-up.
  *
  * Independently developed:
  * - My lab work: the whole handler.
@@ -15,6 +15,7 @@
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/CustomerController.php";
 require_once __DIR__ . "/../controllers/CartController.php";
+require_once __DIR__ . "/../core/mailer.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('../views/register.php');
@@ -40,6 +41,21 @@ if (!$result['success']) {
 login_user($result['user']);
 (new CartController())->attachCustomer(get_cart_key(), get_user_id());
 $_SESSION['success'] = "Welcome to Casely, " . strtok($result['user']['customer_name'], ' ') . "!";
+
+// Welcome email. If it can't be sent, sign-up still works.
+$first = strtok($result['user']['customer_name'], ' ');
+$shop = site_url() . '/views/shop.php';
+$design = site_url() . '/views/design.php';
+send_mail(
+    $result['user']['customer_email'],
+    $result['user']['customer_name'],
+    "Welcome to Casely, $first",
+    mail_layout("Welcome to Casely, $first!", [
+        "Your account is ready. You can now save case designs as drafts, see all your orders in one place and check out faster.",
+        "Browse our ready-made cases, or design your own with your photos and name.",
+    ], 'Start shopping', $shop, "Want something one of a kind? Design your own case: $design"),
+    "Welcome to Casely, $first!\n\nYour account is ready. You can now save case designs as drafts, see all your orders in one place and check out faster.\n\nStart shopping: $shop\nDesign your own case: $design\n"
+);
 
 $next = $_SESSION['redirect_after_login'] ?? '../index.php';
 unset($_SESSION['redirect_after_login']);

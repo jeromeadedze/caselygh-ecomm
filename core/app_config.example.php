@@ -8,6 +8,7 @@
  *
  * AI-assisted sections:
  * - The two community reward settings (percent off and days valid).
+ * - The email settings (Brevo) and the secret used to sign password reset links.
  *
  * Independently developed:
  * - My lab work: the settings layout, prices and Paystack key slots.
@@ -39,3 +40,14 @@ define("MAX_UPLOAD_BYTES", 8 * 1024 * 1024);
 // Thank-you discount code for an approved community photo (one use).
 define("COMMUNITY_REWARD_PERCENT", 10); // % off the cases
 define("COMMUNITY_REWARD_DAYS", 90);    // days the code can be used for
+
+// Emails (welcome and password reset) are sent through Brevo (brevo.com, free plan).
+// Brevo > SMTP & API > API keys. MAIL_FROM must be a sender verified in Brevo.
+// Leave the key empty to turn emails off (they are written to the PHP error log instead).
+define("BREVO_API_KEY", "");
+define("MAIL_FROM", "hello@example.com");
+define("MAIL_FROM_NAME", "Casely");
+
+// Signs password reset links. Use a long random string, e.g. the output of:
+// php -r "echo bin2hex(random_bytes(32));"
+define("APP_SECRET", "");

@@ -43,6 +43,7 @@ unset($_SESSION['old_email']);
             <span>Password</span>
             <input type="password" name="customer_pass" class="input" required autocomplete="current-password">
         </label>
+        <p class="small"><a href="<?php echo $ROOT_DIR; ?>/views/forgot_password.php" class="text-link">Forgot your password?</a></p>
         <button type="submit" class="btn btn-primary btn-block">Log in</button>
         <p class="muted small center">New to Casely? <a href="<?php echo $ROOT_DIR; ?>/views/register.php" class="text-link">Create an account</a></p>
     </form>

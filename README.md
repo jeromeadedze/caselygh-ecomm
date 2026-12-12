@@ -66,6 +66,8 @@ cp core/app_config.example.php core/app_config.php
 - **`core/app_config.php`**:
   - Set `APP_URL` to the address you'll open the site at, with no trailing slash. For example `http://localhost/casely`, or `http://localhost:8000` with PHP's built-in server.
   - To try payments, paste your Paystack **test** keys (`sk_test_…` and `pk_test_…`) from *Paystack Dashboard › Settings › API Keys & Webhooks*. Without them the whole site still works, but checkout stops at the payment step.
+  - To send emails (the welcome email and password reset links), make a free account at [brevo.com](https://www.brevo.com), verify a sender address under *Senders, Domains & Dedicated IPs*, then create a key under *SMTP & API › API keys*. Put the key in `BREVO_API_KEY` and the verified address in `MAIL_FROM`. Without a key, nothing is sent: the email's subject and link are written to the PHP error log instead, so you can still test password reset locally.
+  - Set `APP_SECRET` to a long random string. It signs password reset links. Make one with `php -r "echo bin2hex(random_bytes(32));"`.
 
 ### 4. Let the site save photos
 
@@ -117,6 +119,7 @@ Paystack can't reach `localhost`, so its background webhook won't arrive locally
 | Blank page or a missing-file error about `db_cred.php` or `app_config.php` | You skipped step 3. Copy both templates. |
 | "Unable to save your photo" | The `uploads/` folders aren't writable (step 4). |
 | Payment fails to start | Check the Paystack test keys and `APP_URL` in `core/app_config.php`. |
+| No welcome or reset email arrives | Check `BREVO_API_KEY` and that `MAIL_FROM` is a verified sender in Brevo. Failures are written to the PHP error log. Also check the spam folder. |
 
 ## Project structure
 
