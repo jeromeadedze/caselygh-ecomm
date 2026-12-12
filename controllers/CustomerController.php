@@ -8,6 +8,7 @@
  *
  * AI-assisted sections:
  * - The pass-through methods for the admin Customers page.
+ * - Guest checkout: guestCheckout(), and letting a past guest register with the same email.
  *
  * Independently developed:
  * - My lab work: register, login and the customer lookups.
@@ -50,7 +51,13 @@ class CustomerController
         if (!preg_match('/^\+?\d{9,15}$/', preg_replace('/[\s-]/', '', $contact))) {
             return ['success' => false, 'error' => 'Enter a valid phone number, e.g. 024 123 4567.'];
         }
-        if ($this->customerModel->emailExists($email)) {
+        $existing = $this->customerModel->getCustomerByEmail($email);
+        if ($existing && (int) $existing['user_role'] === 3) {
+            // They checked out as a guest before: turn that record into their account.
+            $this->customerModel->upgradeGuest($existing['customer_id'], $name, $pass, $contact, $city);
+            return ['success' => true, 'user' => $this->customerModel->getCustomerById($existing['customer_id'])];
+        }
+        if ($existing) {
             return ['success' => false, 'error' => 'An account with this email already exists. Try logging in.'];
         }
 
@@ -59,6 +66,34 @@ class CustomerController
             return ['success' => false, 'error' => 'We could not create your account. Try again.'];
         }
         return ['success' => true, 'user' => $this->customerModel->getCustomerById($id)];
+    }
+
+    /**
+     * Checkout without an account. The order is stored under a hidden guest record
+     * (user_role 3) with a random password, so nobody can log in to it.
+     * An email that already belongs to a real account must log in instead.
+     * Returns ['success' => true, 'customer_id' => int] or ['success' => false, 'error' => '...'].
+     */
+    public function guestCheckout($name, $email, $contact, $city)
+    {
+        $email = trim($email);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
+            return ['success' => false, 'error' => 'Enter a valid email address so we can send your receipt.'];
+        }
+        if (trim($name) === '') {
+            return ['success' => false, 'error' => 'Enter your full name.'];
+        }
+        $existing = $this->customerModel->getCustomerByEmail($email);
+        if ($existing && (int) $existing['user_role'] !== 3) {
+            return ['success' => false, 'error' => 'This email already has a Casely account. Log in to check out with it.'];
+        }
+        if ($existing) {
+            return ['success' => true, 'customer_id' => (int) $existing['customer_id']];
+        }
+        $id = $this->customerModel->addCustomer(mb_substr(trim($name), 0, 100), $email, bin2hex(random_bytes(16)),
+            mb_substr(trim($contact), 0, 20), mb_substr(trim($city), 0, 60), 3);
+        return $id ? ['success' => true, 'customer_id' => $id]
+                   : ['success' => false, 'error' => 'We could not start your order. Try again.'];
     }
 
     // Brute-force protection: 5 failed tries locks login for 10 minutes (per session).

@@ -79,6 +79,23 @@ function get_user_role()
     return $_SESSION['user_role'] ?? null;
 }
 
+// Guest checkout: a guest can see and pay for orders placed in this browser session.
+function remember_guest_order($orderId)
+{
+    $_SESSION['guest_orders'][] = (int) $orderId;
+}
+
+function can_view_order($order)
+{
+    if (!$order) {
+        return false;
+    }
+    if (is_logged_in() && ((int) $order['customer_id'] === (int) get_user_id() || is_admin())) {
+        return true;
+    }
+    return in_array((int) $order['order_id'], $_SESSION['guest_orders'] ?? [], true);
+}
+
 // Remember the page the visitor wanted, then send them to log in.
 function require_login()
 {

@@ -96,7 +96,7 @@ $problems = $cartCtrl->findStockProblems($items);
                 <?php endif; ?>
                 <p class="summary-note"><?php echo is_logged_in()
                     ? 'Pay with MoMo or card on the next step.'
-                    : 'Log in or create an account next. Your cart stays with you, then you pay with MoMo or card.'; ?></p>
+                    : 'No account needed: check out as a guest, or log in. Then pay with MoMo or card.'; ?></p>
                 <a href="<?php echo $ROOT_DIR; ?>/views/design.php" class="text-link small">Design another case &rarr;</a>
             </aside>
         </div>

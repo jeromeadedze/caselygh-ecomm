@@ -20,12 +20,6 @@ require_once __DIR__ . "/../controllers/CartController.php";
 require_once __DIR__ . "/../controllers/DiscountController.php";
 
 header('Content-Type: application/json');
-if (!is_logged_in()) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'error' => 'Log in to use a discount code.']);
-    exit;
-}
-
 $items = (new CartController())->getCartItems(get_cart_key());
 $subtotal = array_sum(array_column($items, 'line_total'));
 $result = (new DiscountController())->apply($_GET['code'] ?? '', $subtotal);

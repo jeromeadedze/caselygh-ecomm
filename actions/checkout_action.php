@@ -21,8 +21,9 @@ require_once __DIR__ . "/../controllers/OrderController.php";
 require_once __DIR__ . "/../controllers/PaymentController.php";
 require_once __DIR__ . "/../controllers/DeliveryController.php";
 require_once __DIR__ . "/../controllers/DiscountController.php";
+require_once __DIR__ . "/../controllers/CustomerController.php";
 
-require_login();
+// No login needed: guests check out with just an email.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('../views/checkout.php');
 }
@@ -44,6 +45,19 @@ $delivery = [
 
 $weekend = !empty($_POST['weekend_delivery']);
 $code = DiscountController::clean($_POST['discount_code'] ?? '');
+$guestEmail = is_logged_in() ? null : trim($_POST['email'] ?? '');
+$old = $delivery + ['option' => (int) ($_POST['delivery_option'] ?? 0), 'weekend' => $weekend, 'code' => $code, 'email' => $guestEmail];
+
+$customerId = get_user_id();
+if (!is_logged_in()) {
+    $guest = (new CustomerController())->guestCheckout($delivery['name'], $guestEmail, $delivery['phone'], $delivery['city']);
+    if (!$guest['success']) {
+        $_SESSION['error'] = $guest['error'];
+        $_SESSION['checkout_old'] = $old;
+        redirect('../views/checkout.php');
+    }
+    $customerId = $guest['customer_id'];
+}
 $quote = (new DeliveryController())->quote($_POST['delivery_option'] ?? 0, $weekend);
 if ($quote['success'] && $code !== '') {
     $discount = (new DiscountController())->apply($code, array_sum(array_column($items, 'line_total')));
@@ -55,18 +69,21 @@ if ($quote['success'] && $code !== '') {
 }
 $orderCtrl = new OrderController();
 $created = $quote['success']
-    ? $orderCtrl->createFromCart(get_user_id(), $delivery, $items, $quote['quote'])
+    ? $orderCtrl->createFromCart($customerId, $delivery, $items, $quote['quote'])
     : $quote;
 if (!$created['success']) {
     $_SESSION['error'] = $created['error'];
-    $_SESSION['checkout_old'] = $delivery + ['option' => (int) ($_POST['delivery_option'] ?? 0), 'weekend' => $weekend, 'code' => $code];
+    $_SESSION['checkout_old'] = $old;
     redirect('../views/checkout.php');
 }
 
 // The cart is cleared only after Paystack confirms payment, so a customer
 // who backs out of payment still has their cart.
 $order = $orderCtrl->getOrder($created['order_id']);
-$payment = (new PaymentController())->initialize($order, $_SESSION['customer_email']);
+if (!is_logged_in()) {
+    remember_guest_order($order['order_id']);
+}
+$payment = (new PaymentController())->initialize($order, $order['customer_email']);
 if (!$payment['success']) {
     $_SESSION['error'] = $payment['error'];
     redirect('../views/order_confirmation.php?order=' . (int) $order['order_id']);

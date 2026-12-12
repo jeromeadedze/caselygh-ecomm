@@ -13,15 +13,15 @@
  * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
  */
 require_once __DIR__ . '/../core/core.php';
-require_login();
 require_once __DIR__ . '/../controllers/OrderController.php';
 
 $orderCtrl = new OrderController();
 $order = $orderCtrl->getOrder((int) ($_GET['order'] ?? 0));
 // Customers may only see their own orders.
-if (!$order || ((int) $order['customer_id'] !== (int) get_user_id() && !is_admin())) {
+// Customers may only see their own orders; guests only those placed in this browser session.
+if (!can_view_order($order)) {
     $_SESSION['error'] = "We could not find that order.";
-    redirect(root_dir() . '/views/account.php');
+    redirect(root_dir() . (is_logged_in() ? '/views/account.php' : '/index.php'));
 }
 $items = $orderCtrl->getOrderItems($order['order_id']);
 $paid = $order['order_status'] !== 'pending_payment';
@@ -68,9 +68,15 @@ require_once __DIR__ . '/layout/header.php';
         <?php include __DIR__ . '/layout/order_eta.php'; ?>
     </div>
 
+    <?php if (!is_logged_in()): ?>
+        <p class="notice">Save the tracking link below to check on your order later. Want all your orders in one place? <a href="<?php echo $ROOT_DIR; ?>/views/register.php" class="text-link">Create an account</a> with <?php echo e($order['customer_email']); ?>.</p>
+    <?php endif; ?>
+
     <div class="button-row">
         <a href="<?php echo e($orderCtrl->trackingUrl($order, $ROOT_DIR)); ?>" class="btn btn-dark">Track this order</a>
-        <a href="<?php echo $ROOT_DIR; ?>/views/account.php" class="btn btn-outline">My orders</a>
+        <?php if (is_logged_in()): ?>
+            <a href="<?php echo $ROOT_DIR; ?>/views/account.php" class="btn btn-outline">My orders</a>
+        <?php endif; ?>
         <a href="<?php echo $ROOT_DIR; ?>/views/shop.php" class="btn btn-outline">Keep shopping</a>
     </div>
 </div>

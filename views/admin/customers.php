@@ -103,7 +103,7 @@ $maxSignups = max(1, max(array_column($signups, 'n')));
         </nav>
 
         <?php if (!$list): ?>
-            <p class="muted"><?php echo $search !== '' ? 'No customers match “' . e($search) . '”.' : 'No customers yet. They appear here when they create an account.'; ?></p>
+            <p class="muted"><?php echo $search !== '' ? 'No customers match “' . e($search) . '”.' : 'No customers yet. They appear here when they create an account or check out as a guest.'; ?></p>
         <?php else: ?>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Customers table">
                 <table class="table">
@@ -111,7 +111,7 @@ $maxSignups = max(1, max(array_column($signups, 'n')));
                     <tbody>
                     <?php foreach ($list as $c): ?>
                         <tr>
-                            <td><strong><?php echo e($c['customer_name']); ?></strong><br><span class="muted small"><?php echo e($c['customer_email']); ?></span></td>
+                            <td><strong><?php echo e($c['customer_name']); ?></strong><?php if ((int) $c['user_role'] === 3): ?> <span class="status">Guest</span><?php endif; ?><br><span class="muted small"><?php echo e($c['customer_email']); ?></span></td>
                             <td><?php echo e($c['customer_contact']); ?><br><span class="muted small"><?php echo e($c['customer_city']); ?></span></td>
                             <td class="nowrap"><?php echo date('j M Y', strtotime($c['created_at'])); ?></td>
                             <td><?php echo (int) $c['orders']; ?><?php if ($c['orders'] > 1): ?> <span class="status status-approved">Repeat</span><?php endif; ?></td>

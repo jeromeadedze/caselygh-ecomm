@@ -96,7 +96,6 @@ $navLinks = [
 </head>
 <body class="<?php echo isset($admin_page) ? 'admin-ui' : 'store-ui'; ?>">
     <a href="#main" class="skip-link">Skip to content</a>
-    <?php include __DIR__ . '/ai_declaration.php'; ?>
 
     <header class="site-header">
         <div class="container header-inner">

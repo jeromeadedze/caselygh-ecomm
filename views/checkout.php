@@ -7,14 +7,14 @@
  * Independent Contribution: 20%
  *
  * AI-assisted sections:
- * - Writing the page from my instructions.
+ * - Writing the page from my instructions, including the guest checkout email field.
  *
  * Independently developed:
  * - Deciding what it should do and how it should behave.
  * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
  */
 require_once __DIR__ . '/../core/core.php';
-require_login();
+// No login needed: guests give an email instead.
 
 $page_title = 'Checkout';
 require_once __DIR__ . '/layout/header.php';
@@ -31,7 +31,11 @@ if ($cartCtrl->findStockProblems($items)) {
     redirect($ROOT_DIR . '/views/cart.php');
 }
 
-$customer = (new CustomerController())->getCustomerById(get_user_id());
+$customer = is_logged_in() ? (new CustomerController())->getCustomerById(get_user_id()) : [];
+if (!is_logged_in()) {
+    // "Log in" on this page brings them back here afterwards.
+    $_SESSION['redirect_after_login'] = $ROOT_DIR . '/views/checkout.php';
+}
 $old = $_SESSION['checkout_old'] ?? [];
 unset($_SESSION['checkout_old']);
 $subtotal = array_sum(array_column($items, 'line_total'));
@@ -72,15 +76,23 @@ $deliveryFee = $current ? (float) $current['fee'] + ($weekendOn && $current['wee
         <form action="<?php echo $ROOT_DIR; ?>/actions/checkout_action.php" method="POST" class="form-card" id="checkout-form" data-pending="Taking you to payment…">
             <?php echo csrf_field(); ?>
             <h2 class="section-title-sm">Delivery details</h2>
+            <?php if (!is_logged_in()): ?>
+                <p class="field-note">No account needed. Have one? <a href="<?php echo $ROOT_DIR; ?>/views/login.php" class="text-link">Log in</a> to check out faster.</p>
+                <label class="field">
+                    <span>Email (for your receipt)</span>
+                    <input type="email" name="email" class="input" required maxlength="100" autocomplete="email" placeholder="name@example.com"
+                           value="<?php echo e($old['email'] ?? ''); ?>">
+                </label>
+            <?php endif; ?>
             <label class="field">
                 <span>Full name</span>
                 <input type="text" name="delivery_name" class="input" required maxlength="100" autocomplete="name"
-                       value="<?php echo e($old['name'] ?? $customer['customer_name']); ?>">
+                       value="<?php echo e($old['name'] ?? $customer['customer_name'] ?? ''); ?>">
             </label>
             <label class="field">
                 <span>Phone number (for the rider)</span>
                 <input type="tel" name="delivery_phone" class="input" required maxlength="20" data-rule="phone" autocomplete="tel" placeholder="024 123 4567"
-                       value="<?php echo e($old['phone'] ?? $customer['customer_contact']); ?>">
+                       value="<?php echo e($old['phone'] ?? $customer['customer_contact'] ?? ''); ?>">
             </label>
             <label class="field">
                 <span>Address or landmark</span>
@@ -90,7 +102,7 @@ $deliveryFee = $current ? (float) $current['fee'] + ($weekendOn && $current['wee
             <label class="field">
                 <span>Town or city</span>
                 <input type="text" name="delivery_city" class="input" required maxlength="60" autocomplete="address-level2"
-                       value="<?php echo e($old['city'] ?? $customer['customer_city']); ?>">
+                       value="<?php echo e($old['city'] ?? $customer['customer_city'] ?? ''); ?>">
             </label>
 
             <fieldset class="delivery-options" data-delivery data-subtotal="<?php echo $subtotal; ?>" data-discount="<?php echo $discount; ?>">

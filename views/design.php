@@ -99,7 +99,6 @@ define('MAX_STUDIO_PHOTOS', 36);
     <link rel="stylesheet" href="<?php echo $ROOT_DIR; ?>/css/style.css?v=<?php echo filemtime(__DIR__ . '/../css/style.css'); ?>">
 </head>
 <body class="studio-body store-ui">
-<?php include __DIR__ . '/layout/ai_declaration.php'; ?>
 <?php include __DIR__ . '/layout/flash.php'; ?>
 
 <main class="studio" id="studio"
