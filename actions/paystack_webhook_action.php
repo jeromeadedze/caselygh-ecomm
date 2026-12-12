@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Paystack's background notice of a successful payment; checks the HMAC
+ *   signature, then marks the order paid.
+ *
+ * AI Contribution: 0%
+ * Independent Contribution: 100%
+ *
+ * AI-assisted sections:
+ * - None. I wrote this file myself.
+ *
+ * Independently developed:
+ * - The Paystack integration: starting payments, verifying them with Paystack, and the webhook.
+ * - Setting up the Paystack keys and testing payments.
+ */
 
 // Paystack calls this URL in the background when a payment succeeds, even
 // if the customer closed their browser before returning to the site.

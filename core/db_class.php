@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Database base class: one PDO connection and prepared-statement helpers that
+ *   every model extends.
+ *
+ * AI Contribution: 5%
+ * Independent Contribution: 95%
+ *
+ * AI-assisted sections:
+ * - Only a reworded error message.
+ *
+ * Independently developed:
+ * - My lab work: the whole class.
+ * - Reviewing and testing every later change.
+ */
 
 // Pull in the connection settings (DB_HOST, DB_USER, DB_PASS, DB_NAME)
 require_once __DIR__ . "/db_cred.php";

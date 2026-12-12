@@ -1,3 +1,17 @@
+/*
+ * What this file does: Renames Grab n Go to Quick shop and adds the Collabs collection.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - The owner asked for this on 2 Dec 2026; I agreed it with him, reviewed the code and ran it on the
+ *   database.
+ */
 -- Owner requests, 2 Dec 2026:
 --  1. Rename the "Grab n Go" collection to "Quick shop". The slug stays grab-n-go so old links keep working.
 --  2. Add a "Collabs" collection to the shop filters and move the collab cases into it

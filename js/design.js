@@ -1,3 +1,17 @@
+/*
+ * What this file does: The custom case studio: photos, text, collage, live preview, drafts and the
+ *   print-ready PNG.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the studio code from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I designed the steps and options, tested it on laptop and phone, and reported bugs.
+ */
 // Custom case studio.
 // Keeps the customer's choices in `state`, updates the live preview, and on
 // "Add" draws the design onto a canvas to produce a print-ready PNG that is

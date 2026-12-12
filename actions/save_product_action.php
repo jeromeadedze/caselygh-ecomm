@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Admin: adds or edits a product, its photo, phones and stock.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the handler and photo upload from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/ProductController.php";

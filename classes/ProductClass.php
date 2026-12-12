@@ -1,4 +1,19 @@
 <?php
+/*
+ * What this file does: Product model: SQL for collections, phone models, products and their stock
+ *   variants.
+ *
+ * AI Contribution: 55%
+ * Independent Contribution: 45%
+ *
+ * AI-assisted sections:
+ * - Filters and pagination, shop order, featured/latest designs, lowest price, bulk stock update and
+ *   restock all.
+ *
+ * Independently developed:
+ * - My lab work: collections, brands, models, products, variants, stock decrease and low stock.
+ * - Reviewing and testing every later change.
+ */
 
 require_once __DIR__ . "/../core/db_class.php";
 

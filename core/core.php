@@ -1,4 +1,19 @@
 <?php
+/*
+ * What this file does: Loaded by every page: sessions, login checks (require_login/require_admin),
+ *   CSRF tokens, escaping, redirects and price formatting.
+ *
+ * AI Contribution: 20%
+ * Independent Contribution: 80%
+ *
+ * AI-assisted sections:
+ * - site_url() so Paystack returns to the address the customer is on, the remembered phone helpers,
+ *   GHS price formatting and plainer error messages.
+ *
+ * Independently developed:
+ * - My lab work: the session, login, role, CSRF, escaping and redirect helpers.
+ * - Reviewing and testing every later change.
+ */
 
 // ============================================================
 // core.php

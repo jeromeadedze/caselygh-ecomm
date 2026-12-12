@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Design list for the product page's phone preview.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the list from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Case designs for the "On your phone" preview on the product page.
 // js/main.js draws each design onto the chosen phone model (camera layout
 // changes per model), so one entry here covers every phone.

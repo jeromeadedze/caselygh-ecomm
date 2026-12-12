@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Community photo rules: upload checks, approval, and the reward discount code.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the rules from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 require_once __DIR__ . "/../classes/CommunityClass.php";
 require_once __DIR__ . "/../classes/DiscountClass.php";

@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Old home hero (ring of cases), kept but unused.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the markup from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // The old home hero: the cases from hero_cases.php in a slowly turning ring. Not used right now;
 // swap it back into home.php in place of hero_strip.php to restore it.
 require_once __DIR__ . '/hero_cases.php';

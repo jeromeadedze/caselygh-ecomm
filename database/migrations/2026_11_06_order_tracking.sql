@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds tracking tokens and the order status history table.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I ran it on the database.
+ */
 -- Adds order tracking to an existing Casely database. Adds only, and safe to run more than once.
 -- tracking_token is the secret in an order's tracking link. Older orders get theirs from the
 -- app the first time a link is needed, because PHP makes stronger random values than SQL here.

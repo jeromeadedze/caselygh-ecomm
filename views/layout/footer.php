@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Shared page footer: links, contact and scripts.
+ *
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - The email list sign-up, its pop-up card and the policy links.
+ *
+ * Independently developed:
+ * - My lab work: the footer layout and links.
+ * - Reviewing and testing every later change.
+ */
 $ROOT_DIR = $ROOT_DIR ?? root_dir();
 // Email list sign-up: shown once after signing up, or with the problem to fix.
 $signupDone = $_SESSION['signup_done'] ?? null;

@@ -1,3 +1,17 @@
+/*
+ * What this file does: Adds discount codes.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - The owner asked for this on 2 Dec 2026; I agreed it with him, reviewed the code and ran it on the
+ *   database.
+ */
 -- Owner request, 2 Dec 2026: discount codes (Admin > Discounts), entered by customers at checkout.
 -- A code takes a percentage or a fixed amount off the cases (never off delivery).
 -- Run once. Running it again gives a "Duplicate column name" error on the ALTER and changes nothing.

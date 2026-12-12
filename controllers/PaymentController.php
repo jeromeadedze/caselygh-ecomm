@@ -1,4 +1,19 @@
 <?php
+/*
+ * What this file does: Talks to Paystack: starts a payment (MoMo or card), verifies it server-side
+ *   (status, amount, GHS) and checks webhook signatures.
+ *
+ * AI Contribution: 5%
+ * Independent Contribution: 95%
+ *
+ * AI-assisted sections:
+ * - Use site_url() for the callback, and customer-friendly error messages (Paystack's wording now goes
+ *   to the log).
+ *
+ * Independently developed:
+ * - The Paystack integration: starting payments, verifying them with Paystack, and the webhook.
+ * - Setting up the Paystack keys and testing payments.
+ */
 
 require_once __DIR__ . "/OrderController.php";
 require_once __DIR__ . "/ProductController.php";

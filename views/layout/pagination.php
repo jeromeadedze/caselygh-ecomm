@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Previous and next page links.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the snippet from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Previous and next links. Expects $page, $pages and $pageUrl (a function from page number to URL).
 // Optional $pageAnchor: the id of the list, so the new page opens on it instead of at the top.
 if ($pages > 1):

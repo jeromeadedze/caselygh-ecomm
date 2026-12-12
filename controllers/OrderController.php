@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Orders: creating from the cart, status changes (only after payment), tracking
+ *   links and sales totals.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the rules from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 require_once __DIR__ . "/../classes/OrderClass.php";
 

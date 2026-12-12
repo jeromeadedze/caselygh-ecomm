@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds the iPhone Air model and its stock rows.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I ran it on the database.
+ */
 -- Adds the iPhone Air and makes every active case available for it.
 -- Only adds rows. Safe to run twice: nothing is duplicated or changed.
 -- Stock starts at 20 per case type, the same as the other seeded phones.

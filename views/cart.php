@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Cart page: items, quantity steppers, subtotal and the checkout button.
+ *
+ * AI Contribution: 20%
+ * Independent Contribution: 80%
+ *
+ * AI-assisted sections:
+ * - Delivery 'from' price by area, updating the cart without a page reload, and the guest note.
+ *
+ * Independently developed:
+ * - My lab work: the cart list, quantity and remove forms and the summary.
+ * - Reviewing and testing every later change.
+ */
 $page_title = 'Your cart';
 $page_description = 'Review your Casely cases and check out with MoMo or card.';
 require_once __DIR__ . '/layout/header.php';

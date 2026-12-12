@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Registration and login rules (validation, bcrypt password check); CustomerClass
+ *   does the SQL.
+ *
+ * AI Contribution: 35%
+ * Independent Contribution: 65%
+ *
+ * AI-assisted sections:
+ * - The pass-through methods for the admin Customers page.
+ *
+ * Independently developed:
+ * - My lab work: register, login and the customer lookups.
+ * - Reviewing and testing every later change.
+ */
 
 require_once __DIR__ . "/../classes/CustomerClass.php";
 

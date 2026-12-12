@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Cart model: all SQL for adding, listing, updating and removing cart rows, per
+ *   visitor cart key.
+ *
+ * AI Contribution: 20%
+ * Independent Contribution: 80%
+ *
+ * AI-assisted sections:
+ * - The finals_ table names only.
+ *
+ * Independently developed:
+ * - My lab work: every query in this file.
+ * - Reviewing and testing every later change.
+ */
 
 require_once __DIR__ . "/../core/db_class.php";
 

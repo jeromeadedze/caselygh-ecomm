@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Admin sub-navigation with counts of items waiting.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the menu from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Admin sub-navigation. Expects $admin_page and $ROOT_DIR.
 require_once __DIR__ . '/../../controllers/CustomDesignController.php';
 require_once __DIR__ . '/../../controllers/CommunityController.php';

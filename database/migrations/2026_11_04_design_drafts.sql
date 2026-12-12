@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds the studio drafts table.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I ran it on the database.
+ */
 -- Adds studio drafts to an existing Casely database. Safe to run more than once.
 -- ---------- Studio drafts ----------
 -- A signed-in customer's unfinished custom design. `settings` holds every

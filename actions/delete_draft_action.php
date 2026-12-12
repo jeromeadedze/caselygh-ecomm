@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Deletes one of the customer's saved studio drafts.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 // Deletes one of the signed-in customer's drafts (from the account page).
 require_once __DIR__ . "/../core/core.php";

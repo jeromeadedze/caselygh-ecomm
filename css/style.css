@@ -1,3 +1,16 @@
+/*
+ * What this file does: All site styles: brand colours, layout, components, admin pages and motion.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing most of the styling from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I set the brand (red #ff0405, fonts, no gradients), reviewed every page and asked for fixes.
+ */
 /* ==========================================================
    Casely — styles
    Plain-CSS port of the Lovable prototype's Tailwind theme.
@@ -1780,3 +1793,16 @@ details.order-details ul { margin: .5rem 0 0; padding-left: 1.1rem; font-size: .
 /* Owner request: case names and their descriptions in italics (real italic faces are loaded, not slanted). */
 .case-name, .case-desc { font-style: italic; }
 .store-ui .display-md.case-name { letter-spacing: -.005em; }
+
+/* AI declaration bar at the top of every page */
+.ai-declaration { background: var(--ink); color: var(--ink-foreground); font-size: .8125rem; line-height: 1.5; }
+.ai-declaration summary { cursor: pointer; height: 2rem; line-height: 2rem; padding: 0 1rem; text-align: center; list-style: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-declaration summary::-webkit-details-marker { display: none; }
+.ai-declaration-more { text-decoration: underline; text-underline-offset: 2px; margin-inline-start: .35rem; }
+.ai-declaration[open] .ai-declaration-more { display: none; }
+.ai-declaration-body { max-width: 70ch; margin: 0 auto; padding: 0 1rem .75rem; display: grid; gap: .5rem; }
+.ai-declaration-body p { margin: 0; }
+/* The studio fills the screen under the bar, so it still fits on one screen. */
+.studio-body .studio { min-height: calc(100dvh - 2rem); }
+@media (max-width: 1023px) { .studio-body .studio { height: calc(100dvh - 2rem); } }
+@media (min-width: 1024px) { .studio-body .studio { height: calc(100dvh - 2rem); } }

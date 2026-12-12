@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Stores one photo for a studio draft; answers in JSON.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the upload handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 // Stores one photo for a studio draft. Called by js/design.js before it saves
 // the draft, one photo per request so each upload stays small. Answers in JSON.

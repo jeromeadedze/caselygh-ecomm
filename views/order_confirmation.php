@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Receipt after checkout: payment result, items, delivery and tracking link.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the page from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_login();
 require_once __DIR__ . '/../controllers/OrderController.php';

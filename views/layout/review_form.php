@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Review form for customers with a paid order.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the form from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Review form for a customer with a paid order. Expects $ROOT_DIR.
 ?>
 <form action="<?php echo $ROOT_DIR; ?>/actions/submit_review_action.php" method="POST" class="form-card review-form stack" data-pending="Sending…">

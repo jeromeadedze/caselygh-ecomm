@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Sits between pages and ProductClass: product saving, slugs, variants and stock.
+ *
+ * AI Contribution: 40%
+ * Independent Contribution: 60%
+ *
+ * AI-assisted sections:
+ * - Shop order, featured/latest designs, counts, lowest price, bulk stock update and restock all.
+ *
+ * Independently developed:
+ * - My lab work: catalogue lookups, saving products and variants, stock and slugs.
+ * - Reviewing and testing every later change.
+ */
 
 require_once __DIR__ . "/../classes/ProductClass.php";
 

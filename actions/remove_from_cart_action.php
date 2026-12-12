@@ -1,4 +1,16 @@
 <?php
+/*
+ * What this file does: Form handler: removes one item from the cart.
+ *
+ * AI Contribution: 0%
+ * Independent Contribution: 100%
+ *
+ * AI-assisted sections:
+ * - None. I wrote this file myself.
+ *
+ * Independently developed:
+ * - My lab work: the whole handler.
+ */
 
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/CartController.php";

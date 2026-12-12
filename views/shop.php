@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Shop page: cases filtered by phone, collection and price, with pagination.
+ *
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - The remembered phone, collab filter, pagination and the owner's shop order.
+ *
+ * Independently developed:
+ * - My lab work: the product grid and filters.
+ * - Reviewing and testing every later change.
+ */
 $page_title = 'Shop phone cases';
 $page_description = 'Shop Casely cases by phone brand, model and collection.';
 $active_nav = 'shop';

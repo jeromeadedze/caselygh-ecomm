@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Puts a past custom design back in the cart.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 // Puts one of the customer's past custom designs back in their cart.
 require_once __DIR__ . "/../core/core.php";

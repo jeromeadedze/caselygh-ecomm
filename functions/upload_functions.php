@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Safe image uploads: checks the real file type and size, saves under random
+ *   names, keeps private files out of public view.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the checks from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 // Helpers for saving uploaded images safely.
 // Public uploads (community photos) can be shown directly in the browser.

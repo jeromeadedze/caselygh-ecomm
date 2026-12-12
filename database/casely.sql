@@ -1,3 +1,18 @@
+/*
+ * What this file does: Original database schema (tables without the finals_ prefix), kept for
+ *   reference.
+ *
+ * AI Contribution: 20%
+ * Independent Contribution: 80%
+ *
+ * AI-assisted sections:
+ * - The tables for drafts, reviews, community posts, latest designs and order tracking.
+ *
+ * Independently developed:
+ * - My lab work: the core tables: customers, products, variants, cart, orders, order details and
+ *   payments.
+ * - Reviewing and testing every later change.
+ */
 -- ============================================================
 -- Casely Store database
 -- ------------------------------------------------------------

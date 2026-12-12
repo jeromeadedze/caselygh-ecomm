@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Saves the extra original photos of a photo-collage design, one per request.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the upload handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Called by js/design.js right after a collage is added to the cart: saves the
 // collage's other original photos (the first one is saved with the design).
 // One photo per request keeps each upload well under the server's size limit.

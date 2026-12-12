@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Admin: moves an order to its next status (printing, out for delivery,
+ *   delivered).
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/OrderController.php";

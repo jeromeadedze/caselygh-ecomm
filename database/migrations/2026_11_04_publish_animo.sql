@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds the ModusArtem x Casely Animo collab cases.
+ *
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I supplied the products and prices and ran it.
+ */
 -- Publishes the ModusArtem x Casely Just-In-Case cases (Animo Bronze, Scarlet, Titanium).
 -- Price and phones come from caselygh.store on 2026-11-04; all were available there.
 -- Stock counts aren't public, so each starts at 20. Correct them in admin. Safe to run twice.

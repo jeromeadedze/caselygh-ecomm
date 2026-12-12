@@ -1,3 +1,17 @@
+/*
+ * What this file does: Adds the site visits table.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - The owner asked for this on 2 Dec 2026; I agreed it with him, reviewed the code and ran it on the
+ *   database.
+ */
 -- Owner request, 2 Dec 2026: count site visits (Admin > Dashboard, today / yesterday / any range).
 -- One row per visitor per day. The visitor is a one-way hash (IP + browser + day), so no cookie
 -- is set and no one is tracked across days. Counting starts the moment this table exists.

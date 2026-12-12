@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Checkout: previews a discount code's saving and returns JSON.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Checkout: checks a discount code against the shopper's cart and returns JSON.
 // The code is checked again when the order is placed, so this only previews the saving.
 

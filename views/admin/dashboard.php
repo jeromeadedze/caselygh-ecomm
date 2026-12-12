@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Admin dashboard: revenue by period, visits, recent orders, best sellers and low
+ *   stock.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the page from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 define('ROOT_DIR', '../..');
 require_once __DIR__ . '/../../core/core.php';
 require_admin();

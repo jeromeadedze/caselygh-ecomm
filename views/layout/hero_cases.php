@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Cases drawn in code for the home page hero.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the drawings from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // The personalised Casely cases drawn in code for the home page (no photos).
 // Used by the hero strip (hero_strip.php).
 //

@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds the Truth collab cases.
+ *
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I supplied the products and prices and ran it.
+ */
 -- Adds the Truth collab cases, so they can be bought in this shop. Safe to run twice.
 -- Price, phones and sold out states come from caselygh.store on 2026-11-04.
 -- Stock counts aren't public: available = 20, sold out = 0. Correct them in admin.

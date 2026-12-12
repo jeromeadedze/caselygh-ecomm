@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Product page: photos, phone and case type choice, price, stock and add to cart.
+ *
+ * AI Contribution: 15%
+ * Independent Contribution: 85%
+ *
+ * AI-assisted sections:
+ * - The live phone preview, stock per phone, reviews and community photos, and delivery info.
+ *
+ * Independently developed:
+ * - My lab work: the product details and add-to-cart form.
+ * - Reviewing and testing every later change.
+ */
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
 require_once __DIR__ . '/../controllers/CommunityController.php';

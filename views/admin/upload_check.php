@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Admin tool: tests whether each upload folder on the server can save photos.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the check from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I used it to fix folder permissions on the school server.
+ */
 // Photo folder check: tests whether the web server can save photos in each upload folder,
 // so a "Unable to save your photo" error can be traced to the exact folder and cause.
 // Admin only. It writes one tiny test file per folder and deletes it straight away.

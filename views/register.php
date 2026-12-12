@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Registration page.
+ *
+ * AI Contribution: 15%
+ * Independent Contribution: 85%
+ *
+ * AI-assisted sections:
+ * - Returning to the studio after sign-up and the in-browser checks for phone and passwords.
+ *
+ * Independently developed:
+ * - My lab work: the registration form.
+ * - Reviewing and testing every later change.
+ */
 require_once __DIR__ . '/../core/core.php';
 // Arriving from the studio's "Save draft": go back to the studio after signing in.
 if (($_GET['next'] ?? '') === 'studio') {

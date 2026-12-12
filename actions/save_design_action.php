@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Saves a finished studio design (print PNG and photo) and adds it to the cart;
+ *   answers in JSON.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the upload handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 // Called by js/design.js with fetch(). Answers in JSON.
 require_once __DIR__ . "/../core/core.php";

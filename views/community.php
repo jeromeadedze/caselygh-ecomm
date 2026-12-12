@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Community page: approved customer photos, reviews, photo upload and the collab
+ *   form.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the page from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 $page_title = 'Casely Community — real cases, real people';
 $page_description = 'Casely customer photos, brand collabs and reviews. Share your case for a discount code.';
 $active_nav = 'community';

@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Shared page header: head tags, nav, cart count and the AI declaration.
+ *
+ * AI Contribution: 45%
+ * Independent Contribution: 55%
+ *
+ * AI-assisted sections:
+ * - The active nav state, Admin link, page transitions, visit counting and the AI declaration.
+ *
+ * Independently developed:
+ * - My lab work: the layout, nav and cart count.
+ * - Reviewing and testing every later change.
+ */
 // Shared page header. Before including it a view may set:
 //   $page_title       - text for the <title> tag
 //   $page_description - meta description
@@ -83,6 +96,7 @@ $navLinks = [
 </head>
 <body class="<?php echo isset($admin_page) ? 'admin-ui' : 'store-ui'; ?>">
     <a href="#main" class="skip-link">Skip to content</a>
+    <?php include __DIR__ . '/ai_declaration.php'; ?>
 
     <header class="site-header">
         <div class="container header-inner">

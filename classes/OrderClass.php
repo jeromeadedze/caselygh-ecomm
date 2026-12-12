@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Order model: SQL for orders, order items, payments, status history and tracking
+ *   tokens.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the queries, following my lab's order and payment tables from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 require_once __DIR__ . "/../core/db_class.php";
 

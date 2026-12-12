@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: The 'Let's collab' request form.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the form from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // "Let's collab" request form. Expects $ROOT_DIR, $igUrl, $collabOld, $collabError and $collabSent
 // (the contact a request was just sent with, which swaps the form for a thank-you).
 // When the owner sends the final questions, change them here and in CollabController::submit().

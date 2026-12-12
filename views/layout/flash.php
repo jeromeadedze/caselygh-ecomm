@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Shows one-time success, warning and error messages (toasts) set by actions.
+ *
+ * AI Contribution: 25%
+ * Independent Contribution: 75%
+ *
+ * AI-assisted sections:
+ * - The fade-out when a toast is dismissed.
+ *
+ * Independently developed:
+ * - My lab work: the toast messages.
+ * - Reviewing and testing every later change.
+ */
 // Toast messages set by actions via $_SESSION['success'|'warning'|'error'].
 // Shown once, then removed from the session.
 $ROOT_DIR = $ROOT_DIR ?? root_dir();

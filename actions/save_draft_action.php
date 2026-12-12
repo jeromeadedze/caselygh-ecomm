@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Creates or updates a studio draft; answers in JSON.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the handler from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 // Creates or updates a studio draft for the signed-in customer.
 // Called by js/design.js after its photos are uploaded. Answers in JSON.

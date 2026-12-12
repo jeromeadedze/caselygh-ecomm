@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Home page: hero, phone finder, latest designs, steps, community, FAQ.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the page from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I chose the sections, wording and photos, reviewed and tested it.
+ */
 // Loaded by index.php (ROOT_DIR = '.')
 // The landing page gets visitors shopping fast, in AIDA order: the hero grabs
 // attention, products and the three steps build interest, real customers and

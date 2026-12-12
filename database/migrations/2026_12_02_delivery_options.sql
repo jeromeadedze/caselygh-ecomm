@@ -1,3 +1,17 @@
+/*
+ * What this file does: Adds delivery areas, weekend prices and arrival estimates.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - The owner asked for this on 2 Dec 2026; I agreed it with him, reviewed the code and ran it on the
+ *   database.
+ */
 -- Owner requests, 2 Dec 2026: Accra and Kumasi delivery with prices the owner edits in
 -- Admin > Delivery, paid weekend delivery, a transit note, and an estimated arrival date per order.
 -- The starting prices and days below are placeholders: change them in Admin > Delivery.

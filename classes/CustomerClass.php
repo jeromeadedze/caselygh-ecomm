@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Customer model: SQL for registering, finding and listing customers.
+ *
+ * AI Contribution: 60%
+ * Independent Contribution: 40%
+ *
+ * AI-assisted sections:
+ * - The admin Customers queries: search, per-customer totals, sign-ups by month and top cities.
+ *
+ * Independently developed:
+ * - My lab work: register, email check, find by email or id, list and count.
+ * - Reviewing and testing every later change.
+ */
 
 require_once __DIR__ . "/../core/db_class.php";
 

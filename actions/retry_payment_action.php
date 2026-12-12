@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Lets a customer pay again for an order still awaiting payment.
+ *
+ * AI Contribution: 5%
+ * Independent Contribution: 95%
+ *
+ * AI-assisted sections:
+ * - A clearer error message.
+ *
+ * Independently developed:
+ * - The Paystack integration: starting payments, verifying them with Paystack, and the webhook.
+ * - Setting up the Paystack keys and testing payments.
+ */
 
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/OrderController.php";

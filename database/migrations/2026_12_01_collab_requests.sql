@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds the collab requests table.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I ran it on the database.
+ */
 -- "Let's collab" requests from the Community page. Only adds a table; safe to run twice.
 -- Anyone can send one (brands and creators are often not customers yet).
 CREATE TABLE IF NOT EXISTS `collab_requests` (

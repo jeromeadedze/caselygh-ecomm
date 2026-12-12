@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Serves a private custom design image only to its owner or an admin.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the access checks and file streaming from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 // Streams a custom design (or its original photo) from the private uploads
 // folder, but only to the customer who made it or to an admin.

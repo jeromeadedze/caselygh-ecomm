@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Form handler: adds a ready-made case (phone model, case type, quantity) to the
+ *   cart.
+ *
+ * AI Contribution: 5%
+ * Independent Contribution: 95%
+ *
+ * AI-assisted sections:
+ * - The note shown when fewer cases were added than asked for, and blocking admins from the cart.
+ *
+ * Independently developed:
+ * - My lab work: the whole handler.
+ * - Reviewing and testing every later change.
+ */
 
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/CartController.php";

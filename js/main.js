@@ -1,3 +1,17 @@
+/*
+ * What this file does: Storefront extras: filters, toasts, cart updates without reload, form checks,
+ *   the phone preview and the newsletter card.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the scripts from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Small enhancements for the storefront. Every page still works without JS.
 (function () {
   // Auto-submit filter dropdowns on the shop page.

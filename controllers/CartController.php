@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Checks cart requests (real case, in stock, sensible quantity) before CartClass
+ *   changes the cart.
+ *
+ * AI Contribution: 15%
+ * Independent Contribution: 85%
+ *
+ * AI-assisted sections:
+ * - The 'only N left' and 'up to 10' notes and clearer error messages.
+ *
+ * Independently developed:
+ * - My lab work: add, list, update, remove, clear and merging the guest cart on login.
+ * - Reviewing and testing every later change.
+ */
 
 require_once __DIR__ . "/../classes/CartClass.php";
 require_once __DIR__ . "/../classes/ProductClass.php";

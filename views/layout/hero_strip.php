@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Home hero: a slowly drifting row of cases.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the markup from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Home hero: a row of personalised cases under the headline, drifting slowly sideways.
 // The row is printed twice so the drift can loop without a gap. Ids start at 200 so they
 // don't clash with the ring's (phones still get the ring, see home.php).

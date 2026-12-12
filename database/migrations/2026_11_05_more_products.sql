@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds the second batch of cases.
+ *
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I supplied the products and prices and ran it.
+ */
 -- Adds the second batch of Casely cases. Prices, phones and sold out states come from
 -- caselygh.store on 2026-11-05. Stock counts aren't public there: available = 20, sold out = 0.
 -- Adds only: skips any case or variant already there, and changes nothing else. Safe to run twice.

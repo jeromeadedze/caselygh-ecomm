@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Template for core/app_config.php (site URL, Paystack keys, prices); the real
+ *   file is git-ignored.
+ *
+ * AI Contribution: 25%
+ * Independent Contribution: 75%
+ *
+ * AI-assisted sections:
+ * - The two community reward settings (percent off and days valid).
+ *
+ * Independently developed:
+ * - My lab work: the settings layout, prices and Paystack key slots.
+ * - Reviewing and testing every later change.
+ */
 // Copy this file to core/app_config.php and fill in your values.
 // core/app_config.php is git-ignored so keys never reach GitHub.
 

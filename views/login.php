@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Login page.
+ *
+ * AI Contribution: 25%
+ * Independent Contribution: 75%
+ *
+ * AI-assisted sections:
+ * - Returning to the studio or photo upload after login, and the 'Logging in' button state.
+ *
+ * Independently developed:
+ * - My lab work: the login form.
+ * - Reviewing and testing every later change.
+ */
 require_once __DIR__ . '/../core/core.php';
 // Arriving from the studio's "Save draft": go back to the studio after signing in.
 if (($_GET['next'] ?? '') === 'studio') {

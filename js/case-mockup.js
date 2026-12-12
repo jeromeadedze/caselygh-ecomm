@@ -1,3 +1,16 @@
+/*
+ * What this file does: Draws a case design onto the right phone shape (camera layout) as an SVG.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the drawing code from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Draws a Casely case design onto a phone model as an SVG (100 x 205 units).
 // The camera layout is picked from the model name, so new models of a known
 // family (e.g. "iPhone 18 Pro") get a sensible shape automatically.

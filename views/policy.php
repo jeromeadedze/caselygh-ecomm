@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Privacy, terms, refund and shipping pages.
+ *
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Writing the layout from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - The policy wording comes from the owner.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Privacy, terms, refund and shipping pages. The text lives in
 // data/policies/<page>.json (ported from the Lovable prototype) so the
 // owner's wording can be updated without touching this layout.

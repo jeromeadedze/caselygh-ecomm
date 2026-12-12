@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Custom case studio page (full screen, uses js/design.js).
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the page from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 // Custom case studio: a full-screen page without the normal header/footer.
 require_once __DIR__ . '/../core/core.php';
 require_once __DIR__ . '/../controllers/ProductController.php';
@@ -86,6 +99,7 @@ define('MAX_STUDIO_PHOTOS', 36);
     <link rel="stylesheet" href="<?php echo $ROOT_DIR; ?>/css/style.css?v=<?php echo filemtime(__DIR__ . '/../css/style.css'); ?>">
 </head>
 <body class="studio-body store-ui">
+<?php include __DIR__ . '/layout/ai_declaration.php'; ?>
 <?php include __DIR__ . '/layout/flash.php'; ?>
 
 <main class="studio" id="studio"

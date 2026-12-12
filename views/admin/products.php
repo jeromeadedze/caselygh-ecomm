@@ -1,4 +1,17 @@
 <?php
+/*
+ * What this file does: Admin: add and edit products, phones, stock and latest designs.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the page from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 define('ROOT_DIR', '../..');
 require_once __DIR__ . '/../../core/core.php';
 require_admin();

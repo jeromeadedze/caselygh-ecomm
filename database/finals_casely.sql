@@ -1,3 +1,16 @@
+/*
+ * What this file does: Full database for marking: all finals_ tables, keys and the product catalogue.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the combined script from my schema and migrations from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I checked it imports into an empty database.
+ */
 -- Casely database with every table named finals_<table>.
 -- Creates all 17 tables, then fills the catalogue the shop needs to work:
 -- collections, phone brands and models, products and their variants.

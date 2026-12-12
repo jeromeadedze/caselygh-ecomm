@@ -1,4 +1,18 @@
 <?php
+/*
+ * What this file does: Where Paystack sends the customer after paying; verifies the payment with
+ *   Paystack, then clears the cart.
+ *
+ * AI Contribution: 0%
+ * Independent Contribution: 100%
+ *
+ * AI-assisted sections:
+ * - None. I wrote this file myself.
+ *
+ * Independently developed:
+ * - The Paystack integration: starting payments, verifying them with Paystack, and the webhook.
+ * - Setting up the Paystack keys and testing payments.
+ */
 
 // Paystack sends the customer back here after they pay (or cancel).
 // We never trust the redirect alone: PaymentController::verify() asks

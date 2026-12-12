@@ -1,3 +1,16 @@
+/*
+ * What this file does: Replaces placeholder products with the real Casely catalogue.
+ *
+ * AI Contribution: 50%
+ * Independent Contribution: 50%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I supplied the products and prices and ran it.
+ */
 -- Replaces the placeholder products with the real Casely catalogue.
 -- Prices, phones and sold out states come from caselygh.store on 2026-11-04.
 -- Stock counts aren't public there: available = 20, sold out = 0. Correct them in admin.

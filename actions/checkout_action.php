@@ -1,4 +1,19 @@
 <?php
+/*
+ * What this file does: Checkout: checks stock, delivery and discount, creates the order, then starts
+ *   the Paystack payment.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the checkout steps (stock check, delivery quote, discount); it calls my Paystack
+ *   initialize() from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - Reviewing, testing in the browser and on my phone, and getting problems fixed.
+ */
 
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/CartController.php";

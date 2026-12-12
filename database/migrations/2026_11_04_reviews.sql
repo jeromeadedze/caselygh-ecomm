@@ -1,3 +1,16 @@
+/*
+ * What this file does: Adds the reviews table.
+ *
+ * AI Contribution: 80%
+ * Independent Contribution: 20%
+ *
+ * AI-assisted sections:
+ * - Writing the SQL from my instructions.
+ *
+ * Independently developed:
+ * - Deciding what it should do and how it should behave.
+ * - I ran it on the database.
+ */
 -- Customer reviews for the Community page. Only adds a table; safe to run twice.
 -- One review per paid order, shown only after the Casely team approves it.
 CREATE TABLE IF NOT EXISTS `reviews` (
