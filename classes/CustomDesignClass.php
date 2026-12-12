@@ -74,7 +74,8 @@ class CustomDesignClass extends Database
      */
     public function getDesignsForReview($status = 'pending')
     {
-        $sql = "SELECT d.*, m.model_name, c.customer_name, o.invoice_no, o.order_id, o.order_status
+        $sql = "SELECT d.*, m.model_name, c.customer_name, c.customer_email, c.customer_contact,
+                       o.invoice_no, o.order_id, o.order_status, o.delivery_phone
                 FROM finals_custom_designs d
                 JOIN finals_phone_models m ON m.model_id = d.model_id
                 LEFT JOIN finals_customer c ON c.customer_id = d.customer_id
@@ -98,5 +99,38 @@ class CustomDesignClass extends Database
     public function setStatus($designId, $status, $note = null)
     {
         return $this->execute("UPDATE finals_custom_designs SET status = ?, review_note = ? WHERE design_id = ?", [$status, $note, $designId]);
+    }
+
+    // The paid order a design belongs to (for emails about it).
+    public function getOrderIdForDesign($designId)
+    {
+        $row = $this->fetchOne("SELECT o.order_id FROM finals_orderdetails od
+                                JOIN finals_orders o ON o.order_id = od.order_id AND o.order_status <> 'pending_payment'
+                                WHERE od.design_id = ? ORDER BY o.order_id DESC LIMIT 1", [$designId]);
+        return $row ? (int) $row['order_id'] : 0;
+    }
+
+    // After a rejection: waiting (for the customer), refund_due, refunded or replaced.
+    public function setFollowUp($designId, $state)
+    {
+        return $this->execute("UPDATE finals_custom_designs SET follow_up = ? WHERE design_id = ? AND status = 'rejected'", [$state, $designId]);
+    }
+
+    // The customer's new design, uploaded by the team: it replaces the print file and is approved.
+    public function replaceImage($designId, $filename)
+    {
+        return $this->execute("UPDATE finals_custom_designs SET design_image = ?, status = 'approved', follow_up = 'replaced'
+                               WHERE design_id = ? AND status = 'rejected'", [$filename, $designId]);
+    }
+
+    // Rejected designs from paid orders that still need the team to do something.
+    public function countFollowUps()
+    {
+        $sql = "SELECT COUNT(DISTINCT d.design_id) AS n FROM finals_custom_designs d
+                JOIN finals_orderdetails od ON od.design_id = d.design_id
+                JOIN finals_orders o ON o.order_id = od.order_id AND o.order_status <> 'pending_payment'
+                WHERE d.status = 'rejected' AND (d.follow_up IS NULL OR d.follow_up IN ('waiting', 'refund_due'))";
+        $row = $this->fetchOne($sql);
+        return (int) $row['n'];
     }
 }

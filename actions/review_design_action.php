@@ -1,6 +1,7 @@
 <?php
 /*
- * What this file does: Admin: approves or rejects a custom design before printing.
+ * What this file does: Admin: approves or rejects a custom design before printing, and emails
+ *   the customer when a design is rejected.
  *
  * AI Contribution: 80%
  * Independent Contribution: 20%
@@ -15,6 +16,7 @@
 
 require_once __DIR__ . "/../core/core.php";
 require_once __DIR__ . "/../controllers/CustomDesignController.php";
+require_once __DIR__ . "/../controllers/OrderMailer.php";
 
 require_admin();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -24,7 +26,8 @@ verify_csrf();
 
 $decision = $_POST['decision'] ?? '';
 $note = $_POST['note'] ?? '';
-$ok = (new CustomDesignController())->review((int) ($_POST['design_id'] ?? 0), $decision, $note);
+$designId = (int) ($_POST['design_id'] ?? 0);
+$ok = (new CustomDesignController())->review($designId, $decision, $note);
 
 if (!$ok) {
     $_SESSION['error'] = $decision === 'rejected'
@@ -33,6 +36,9 @@ if (!$ok) {
 } elseif ($decision === 'approved') {
     $_SESSION['success'] = "Design approved for printing.";
 } else {
-    $_SESSION['warning'] = "Design rejected. Contact the customer about a new design or a refund.";
+    $sent = (new OrderMailer())->sendDesignRejected($designId);
+    $_SESSION['warning'] = $sent
+        ? "Design rejected. We emailed the customer the reason and asked for a new design or whether they want a refund. Follow up under Rejected."
+        : "Design rejected, but the email to the customer didn't send. Contact them from the Rejected tab.";
 }
 redirect('../views/admin/designs.php');

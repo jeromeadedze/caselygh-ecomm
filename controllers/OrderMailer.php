@@ -125,6 +125,40 @@ class OrderMailer
         }
     }
 
+    // Sent when the team rejects a custom design: says why, and what the customer can do next.
+    public function sendDesignRejected($designId)
+    {
+        try {
+            require_once __DIR__ . '/CustomDesignController.php';
+            $designs = new CustomDesignController();
+            $design = $designs->getDesign($designId);
+            $order = $design ? $this->orders->getOrder($designs->getOrderIdForDesign($designId)) : null;
+            if (!$design || !$order) {
+                return false;
+            }
+            $first = strtok($order['customer_name'], ' ');
+            $case = $design['model_name'] . ' ' . strtolower($design['case_type']) . ' case';
+            $lines = [
+                "Thank you for your order {$order['invoice_no']}. Our team checks every custom design before printing, and we can't print the one for your $case.",
+                'The reason: ' . rtrim($design['review_note'], '. ') . '.',
+                "You can send us a new photo or design and we'll print that instead. Message us on WhatsApp at 0509868659 or reply to this email.",
+                "If you'd rather not, tell us and we'll refund this case in full.",
+            ];
+            if (count($this->orders->getOrderItems($order['order_id'])) > 1) {
+                $lines[3] .= " The rest of your order isn't affected.";
+            }
+            $wa = 'https://wa.me/233509868659?text=' . rawurlencode("Hi Casely, about my design for order {$order['invoice_no']}: ");
+            $html = mail_layout("Hi $first, we need a new design", $lines, 'Message us on WhatsApp', $wa,
+                'We reply within a day. You can also reply to this email.');
+            $text = "Hi $first,\n\n" . implode("\n\n", $lines) . "\n\nWhatsApp: $wa\n";
+
+            return send_mail($order['customer_email'], $order['customer_name'], "We need a new design for your Casely order {$order['invoice_no']}", $html, $text);
+        } catch (Throwable $e) {
+            error_log('Design rejected email failed for design ' . $designId . ': ' . $e->getMessage());
+            return false;
+        }
+    }
+
     // ---------- Invoice ----------
     private function invoiceRows(array $order, array $items)
     {

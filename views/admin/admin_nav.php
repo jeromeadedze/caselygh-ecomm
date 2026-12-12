@@ -18,7 +18,8 @@ require_once __DIR__ . '/../../controllers/CommunityController.php';
 require_once __DIR__ . '/../../controllers/ReviewController.php';
 require_once __DIR__ . '/../../controllers/CollabController.php';
 
-$pendingDesigns = (new CustomDesignController())->countPendingPaid();
+$designCount = new CustomDesignController();
+$pendingDesigns = $designCount->countPendingPaid() + $designCount->countFollowUps();
 $pendingPosts = (new CommunityController())->countPending();
 $pendingReviews = (new ReviewController())->countPending();
 $newCollabs = (new CollabController())->countNew();

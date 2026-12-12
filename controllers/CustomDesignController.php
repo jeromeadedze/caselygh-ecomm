@@ -137,7 +137,81 @@ class CustomDesignController
         if ($decision === 'rejected' && trim($note) === '') {
             return false;
         }
-        return $this->designModel->setStatus($designId, $decision, trim($note) ?: null);
+        $ok = $this->designModel->setStatus($designId, $decision, trim($note) ?: null);
+        if ($ok && $decision === 'rejected') {
+            $this->followUp($designId, 'waiting');
+        }
+        return $ok;
+    }
+
+    // ---------- After a rejection ----------
+    // Each step the team can take, and the state it leads to.
+    const FOLLOW_UPS = ['waiting', 'refund_due', 'refunded'];
+
+    // Returns true, or an error message.
+    public function followUp($designId, $state)
+    {
+        if (!in_array($state, self::FOLLOW_UPS, true)) {
+            return 'Unable to save that. Try again.';
+        }
+        try {
+            $this->designModel->setFollowUp((int) $designId, $state);
+            return true;
+        } catch (PDOException $e) {
+            // The follow_up column comes from database/migrations/2026_12_12_design_follow_up.sql.
+            error_log('Design follow-up failed: ' . $e->getMessage());
+            return 'Unable to save that. Run the 2026_12_12_design_follow_up.sql migration in phpMyAdmin first.';
+        }
+    }
+
+    // The team uploads the new design the customer sent; it is approved for printing.
+    // Returns true, or an error message.
+    public function replaceDesign($designId, $file)
+    {
+        $design = $this->designModel->getDesign((int) $designId);
+        if (!$design || $design['status'] !== 'rejected') {
+            return 'This design is no longer waiting for a new one.';
+        }
+        if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return 'Choose the new design file first.';
+        }
+        $saved = save_uploaded_image($file, PRIVATE_UPLOAD_DIR . '/designs', ['image/png', 'image/jpeg']);
+        if (!$saved['success']) {
+            return $saved['error'] === 'Use a JPG, PNG or WebP photo.' ? 'Use a PNG or JPG file.' : $saved['error'];
+        }
+        try {
+            $this->designModel->replaceImage((int) $designId, $saved['filename']);
+        } catch (PDOException $e) {
+            @unlink(PRIVATE_UPLOAD_DIR . '/designs/' . $saved['filename']);
+            error_log('Design replace failed: ' . $e->getMessage());
+            return 'Unable to save that. Run the 2026_12_12_design_follow_up.sql migration in phpMyAdmin first.';
+        }
+        return true;
+    }
+
+    public function getOrderIdForDesign($designId)
+    {
+        return $this->designModel->getOrderIdForDesign((int) $designId);
+    }
+
+    // How many rejected designs still need the team (shown on the admin menu).
+    public function countFollowUps()
+    {
+        try {
+            return $this->designModel->countFollowUps();
+        } catch (PDOException $e) {
+            return 0; // migration not run yet
+        }
+    }
+
+    // A Ghana number in the form WhatsApp links need (233XXXXXXXXX), or '' if it can't tell.
+    public static function whatsappNumber($phone)
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+        if (preg_match('/^0(\d{9})$/', $digits, $m)) {
+            return '233' . $m[1];
+        }
+        return preg_match('/^\d{11,15}$/', $digits) ? $digits : '';
     }
 
     // Who may see a design image: its owner (same cart or account) or an admin.

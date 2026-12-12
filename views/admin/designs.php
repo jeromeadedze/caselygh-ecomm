@@ -1,6 +1,7 @@
 <?php
 /*
- * What this file does: Admin: approve or reject custom designs before printing.
+ * What this file does: Admin: approve or reject custom designs before printing, and follow up
+ *   on rejected ones (contact the customer, new design or refund).
  *
  * AI Contribution: 80%
  * Independent Contribution: 20%
@@ -22,7 +23,22 @@ require_once __DIR__ . '/../layout/header.php';
 require_once __DIR__ . '/../../controllers/CustomDesignController.php';
 
 $status = in_array($_GET['status'] ?? '', ['pending', 'approved', 'rejected'], true) ? $_GET['status'] : 'pending';
-$designs = (new CustomDesignController())->getDesignsForReview($status);
+$designCtrl = new CustomDesignController();
+$designs = $designCtrl->getDesignsForReview($status);
+$followUps = $designCtrl->countFollowUps();
+
+// Rejected: the ones still needing the team come first.
+$followUpOrder = ['refund_due' => 0, 'waiting' => 1, 'refunded' => 2, 'replaced' => 3];
+if ($status === 'rejected') {
+    $rank = fn($d) => $followUpOrder[$d['follow_up'] ?? 'waiting'] ?? 1;
+    usort($designs, fn($a, $b) => $rank($a) <=> $rank($b));
+}
+$followUpLabels = [
+    'waiting' => ['Waiting for the customer', 'pending'],
+    'refund_due' => ['Refund to send', 'rejected'],
+    'refunded' => ['Refunded', 'cancelled'],
+    'replaced' => ['New design approved', 'approved'],
+];
 ?>
 
 <div class="container page">
@@ -32,7 +48,7 @@ $designs = (new CustomDesignController())->getDesignsForReview($status);
 
     <nav class="chip-row" aria-label="Filter designs">
         <?php foreach (['pending' => 'Waiting', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $key => $label): ?>
-            <a href="designs.php?status=<?php echo $key; ?>" class="chip <?php echo $status === $key ? 'is-on' : ''; ?>"><?php echo $label; ?></a>
+            <a href="designs.php?status=<?php echo $key; ?>" class="chip <?php echo $status === $key ? 'is-on' : ''; ?>"><?php echo $label; ?><?php if ($key === 'rejected' && $followUps): ?> · <?php echo $followUps; ?> to follow up<?php endif; ?></a>
         <?php endforeach; ?>
     </nav>
 
@@ -84,14 +100,65 @@ $designs = (new CustomDesignController())->getDesignsForReview($status);
                             <?php echo csrf_field(); ?>
                             <input type="hidden" name="design_id" value="<?php echo (int) $d['design_id']; ?>">
                             <label class="field" style="margin:0">
-                                <span>Reason for rejecting (for your records)</span>
-                                <input type="text" name="note" class="input" maxlength="255" placeholder="e.g. Contains a cartoon character">
+                                <span>Reason for rejecting (we email this to the customer)</span>
+                                <input type="text" name="note" class="input" maxlength="255" placeholder="e.g. It shows a cartoon character we can't print">
                             </label>
                             <div class="inline-form">
                                 <button type="submit" name="decision" value="approved" class="btn btn-dark btn-sm">Approve for printing</button>
                                 <button type="submit" name="decision" value="rejected" class="btn btn-outline btn-sm">Reject</button>
                             </div>
                         </form>
+                    <?php elseif ($status === 'rejected'):
+                        $fu = $d['follow_up'] ?? 'waiting';
+                        [$fuLabel, $fuClass] = $followUpLabels[$fu] ?? $followUpLabels['waiting'];
+                        $first = strtok($d['customer_name'] ?? 'there', ' ');
+                        $phone = $d['delivery_phone'] ?: ($d['customer_contact'] ?? '');
+                        $wa = CustomDesignController::whatsappNumber($phone);
+                        $message = "Hi $first, this is Casely about your order {$d['invoice_no']}. We can't print your design"
+                            . ($d['review_note'] ? ' because: ' . $d['review_note'] : '') . '. Could you send us a new photo or design? If you\'d rather not, we can refund this case.';
+                    ?>
+                        <div class="follow-up stack">
+                            <p><span class="status status-<?php echo $fuClass; ?>"><?php echo $fuLabel; ?></span></p>
+                            <p class="small">Contact <?php echo e($d['customer_name'] ?? 'the customer'); ?>:
+                                <?php echo $phone ? e($phone) : ''; ?><?php echo $phone && !empty($d['customer_email']) ? ' · ' : ''; ?><?php echo e($d['customer_email'] ?? ''); ?></p>
+                            <div class="inline-form">
+                                <?php if ($wa): ?>
+                                    <a href="https://wa.me/<?php echo $wa; ?>?text=<?php echo rawurlencode($message); ?>" class="btn btn-outline btn-sm" target="_blank" rel="noopener">WhatsApp<span class="visually-hidden"> <?php echo e($d['customer_name'] ?? 'the customer'); ?> (opens WhatsApp)</span></a>
+                                <?php endif; ?>
+                                <?php if (!empty($d['customer_email'])): ?>
+                                    <a href="mailto:<?php echo e($d['customer_email']); ?>?subject=<?php echo rawurlencode('Your Casely design for order ' . $d['invoice_no']); ?>&amp;body=<?php echo rawurlencode($message); ?>" class="btn btn-outline btn-sm">Email<span class="visually-hidden"> <?php echo e($d['customer_name'] ?? 'the customer'); ?></span></a>
+                                <?php endif; ?>
+                            </div>
+
+                            <?php if ($fu === 'waiting' || $fu === 'refund_due'): ?>
+                                <form action="<?php echo $ROOT_DIR; ?>/actions/design_follow_up_action.php" method="POST" enctype="multipart/form-data" class="stack" data-pending="Uploading…">
+                                    <?php echo csrf_field(); ?>
+                                    <input type="hidden" name="design_id" value="<?php echo (int) $d['design_id']; ?>">
+                                    <input type="hidden" name="step" value="replace">
+                                    <label class="field" style="margin:0">
+                                        <span>Got a new design from them?</span>
+                                        <input type="file" name="new_design" class="input" accept="image/png,image/jpeg" required data-msg-missing="Choose the new design file first.">
+                                    </label>
+                                    <p class="field-note">PNG or JPG. It replaces the print file and is approved for printing.</p>
+                                    <div><button type="submit" class="btn btn-dark btn-sm">Upload and approve</button></div>
+                                </form>
+                                <div class="inline-form">
+                                    <?php
+                                    $steps = $fu === 'waiting'
+                                        ? ['refund_due' => ['Customer wants a refund', '']]
+                                        : ['refunded' => ['Refund sent', ' data-confirm-title="Mark order ' . e($d['invoice_no']) . ' as refunded?" data-confirm-body="Only do this once the money has been sent to the customer." data-confirm-yes="Mark refunded" data-confirm-no="Not yet"'],
+                                           'waiting' => ['Back to waiting', '']];
+                                    foreach ($steps as $step => [$label, $confirm]): ?>
+                                        <form action="<?php echo $ROOT_DIR; ?>/actions/design_follow_up_action.php" method="POST"<?php echo $confirm; ?>>
+                                            <?php echo csrf_field(); ?>
+                                            <input type="hidden" name="design_id" value="<?php echo (int) $d['design_id']; ?>">
+                                            <input type="hidden" name="step" value="<?php echo $step; ?>">
+                                            <button type="submit" class="btn btn-outline btn-sm"><?php echo $label; ?></button>
+                                        </form>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
                     <?php endif; ?>
                 </article>
             <?php endforeach; ?>

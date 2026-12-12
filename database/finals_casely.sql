@@ -212,6 +212,7 @@ CREATE TABLE IF NOT EXISTS `finals_custom_designs` (
   `consent_given` tinyint(1) NOT NULL DEFAULT 0,
   `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
   `review_note` varchar(255) DEFAULT NULL,
+  `follow_up` enum('waiting','refund_due','refunded','replaced') DEFAULT NULL, -- after a rejection
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`design_id`),
   KEY `customer_id` (`customer_id`),
